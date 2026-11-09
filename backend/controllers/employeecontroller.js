@@ -1,12 +1,19 @@
 
+import mongoose from "mongoose";
 import User from "../models/User.js";
+import { createActivity } from "../services/activityService.js";
 
-// CREATE EMPLOYEE
+// Create a new employee
 export const createEmployee = async (req, res, next) => {
     try {
-        const { name, email, password, department, designation } = req.body;
+        const {
+            name,
+            email,
+            password,
+            department,
+            designation,
+        } = req.body;
 
-        // Validate required fields
         if (!name || !email || !password) {
             return res.status(400).json({
                 success: false,
@@ -21,46 +28,72 @@ export const createEmployee = async (req, res, next) => {
             });
         }
 
-        // Check existing employee
-        const existingUser = await User.findOne({
-            email: email.trim().toLowerCase(),
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const existingEmployee = await User.findOne({
+            email: normalizedEmail,
         });
 
-        if (existingUser) {
+        if (existingEmployee) {
             return res.status(409).json({
                 success: false,
                 message: "An account with this email already exists",
             });
         }
 
-        // Create employee
-        // Role is always employee, never taken from req.body
         const employee = await User.create({
             name,
-            email,
+            email: normalizedEmail,
             password,
+            role: "employee",
             department,
             designation,
-            role: "employee",
             createdBy: req.user._id,
         });
+
+        // Record employee creation
+        try {
+            await createActivity({
+                user: req.user._id,
+                action: "employee-created",
+                description: `Admin created employee ${employee.name}`,
+                entityType: "User",
+                entityId: employee._id,
+                ipAddress: req.ip,
+                metadata: {
+                    employeeName: employee.name,
+                    employeeEmail: employee.email,
+                },
+            });
+        } catch (activityError) {
+            console.error(
+                "Employee activity logging failed:",
+                activityError.message
+            );
+        }
+
+        const employeeData = employee.toObject();
+        delete employeeData.password;
 
         return res.status(201).json({
             success: true,
             message: "Employee created successfully",
-            employee,
+            employee: employeeData,
         });
     } catch (error) {
         next(error);
     }
 };
 
-// GET ALL EMPLOYEES
+// Get all employees
 export const getEmployees = async (req, res, next) => {
     try {
         const employees = await User.find({
             role: "employee",
-        }).sort({ createdAt: -1 });
+        })
+            .select("-password")
+            .populate("createdBy", "name email")
+            .sort({ createdAt: -1 });
 
         return res.status(200).json({
             success: true,
@@ -72,13 +105,24 @@ export const getEmployees = async (req, res, next) => {
     }
 };
 
-// GET SINGLE EMPLOYEE
+// Get one employee by ID
 export const getEmployeeById = async (req, res, next) => {
     try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID",
+            });
+        }
+
         const employee = await User.findOne({
-            _id: req.params.id,
+            _id: id,
             role: "employee",
-        });
+        })
+            .select("-password")
+            .populate("createdBy", "name email");
 
         if (!employee) {
             return res.status(404).json({
@@ -96,11 +140,20 @@ export const getEmployeeById = async (req, res, next) => {
     }
 };
 
-// UPDATE EMPLOYEE
+// Update employee details
 export const updateEmployee = async (req, res, next) => {
     try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID",
+            });
+        }
+
         const employee = await User.findOne({
-            _id: req.params.id,
+            _id: id,
             role: "employee",
         });
 
@@ -111,36 +164,57 @@ export const updateEmployee = async (req, res, next) => {
             });
         }
 
-        // Update only permitted profile fields
         const allowedFields = [
             "name",
             "department",
             "designation",
         ];
 
-        allowedFields.forEach((field) => {
+        let hasUpdates = false;
+
+        for (const field of allowedFields) {
             if (req.body[field] !== undefined) {
                 employee[field] = req.body[field];
+                hasUpdates = true;
             }
-        });
+        }
+
+        if (!hasUpdates) {
+            return res.status(400).json({
+                success: false,
+                message: "No valid update fields provided",
+            });
+        }
 
         await employee.save();
+
+        const employeeData = employee.toObject();
+        delete employeeData.password;
 
         return res.status(200).json({
             success: true,
             message: "Employee updated successfully",
-            employee,
+            employee: employeeData,
         });
     } catch (error) {
         next(error);
     }
 };
 
-// DEACTIVATE EMPLOYEE
+// Deactivate an employee
 export const deactivateEmployee = async (req, res, next) => {
     try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID",
+            });
+        }
+
         const employee = await User.findOne({
-            _id: req.params.id,
+            _id: id,
             role: "employee",
         });
 
@@ -151,8 +225,14 @@ export const deactivateEmployee = async (req, res, next) => {
             });
         }
 
-        employee.isActive = false;
+        if (!employee.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Employee is already deactivated",
+            });
+        }
 
+        employee.isActive = false;
         await employee.save();
 
         return res.status(200).json({

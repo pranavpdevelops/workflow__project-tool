@@ -7,7 +7,7 @@ const bugReportSchema = new mongoose.Schema(
             type: String,
             required: [true, "Bug title is required"],
             trim: true,
-            maxlength: [150, "Bug title cannot exceed 150 characters"],
+            maxlength: 150,
         },
 
         description: {
@@ -48,39 +48,48 @@ const bugReportSchema = new mongoose.Schema(
 
         status: {
             type: String,
-            enum: [
-                "open",
-                "in-progress",
-                "resolved",
-                "closed",
-                "reopened",
-            ],
+            enum: ["open", "in-progress", "resolved", "closed"],
             default: "open",
         },
 
-        stepsToReproduce: {
+        steps: {
             type: String,
-            trim: true,
             default: "",
         },
 
-        expectedResult: {
+        expected: {
             type: String,
-            trim: true,
             default: "",
         },
 
-        actualResult: {
+        actual: {
             type: String,
-            trim: true,
             default: "",
         },
 
         adminNotes: {
             type: String,
-            trim: true,
             default: "",
         },
+
+        employeeUpdates: [
+            {
+                message: {
+                    type: String,
+                    required: true,
+                    trim: true,
+                },
+                updatedBy: {
+                    type: mongoose.Schema.Types.ObjectId,
+                    ref: "User",
+                    required: true,
+                },
+                createdAt: {
+                    type: Date,
+                    default: Date.now,
+                },
+            },
+        ],
 
         resolvedAt: {
             type: Date,
@@ -92,31 +101,10 @@ const bugReportSchema = new mongoose.Schema(
     }
 );
 
-// Automatically manage the resolution date
-bugReportSchema.pre("save", function () {
-    if (this.isModified("status")) {
-        if (this.status === "resolved" || this.status === "closed") {
-            this.resolvedAt = this.resolvedAt || new Date();
-        } else {
-            this.resolvedAt = null;
-        }
-    }
-});
+bugReportSchema.index({ reportedBy: 1, createdAt: -1 });
+bugReportSchema.index({ assignedTo: 1, status: 1 });
+bugReportSchema.index({ project: 1, status: 1 });
 
-// Indexes for filtering bug reports
-bugReportSchema.index({
-    project: 1,
-    status: 1,
-});
-
-bugReportSchema.index({
-    reportedBy: 1,
-    createdAt: -1,
-});
-
-const BugReport = mongoose.model(
-    "BugReport",
-    bugReportSchema
-);
+const BugReport = mongoose.model("BugReport", bugReportSchema);
 
 export default BugReport;

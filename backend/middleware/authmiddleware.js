@@ -1,10 +1,13 @@
 
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+
 import User from "../models/User.js";
+import Session from "../models/Session.js";
 
 const protect = async (req, res, next) => {
     try {
-        // Check Authorization header
+        // 1. Check Authorization header
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -14,12 +17,11 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // Extract token
+        // 2. Extract JWT token
         const token = authHeader.split(" ")[1];
 
-        // Check JWT secret configuration
         if (!process.env.JWT_SECRET) {
-            console.error("JWT_SECRET is missing from environment variables.");
+            console.error("JWT_SECRET is missing.");
 
             return res.status(500).json({
                 success: false,
@@ -27,18 +29,51 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        // 3. Verify JWT
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
 
-        // Check token payload
-        if (!decoded.id) {
+        // 4. Check user ID and session ID
+        if (
+            !decoded.id ||
+            !decoded.sid ||
+            !mongoose.Types.ObjectId.isValid(decoded.id) ||
+            !mongoose.Types.ObjectId.isValid(decoded.sid)
+        ) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid authentication token.",
+                message: "Invalid authentication token or session.",
             });
         }
 
-        // Find user in MongoDB
+        // 5. Find the active session
+        const session = await Session.findOne({
+            _id: decoded.sid,
+            user: decoded.id,
+            status: "active",
+        });
+
+        if (!session) {
+            return res.status(401).json({
+                success: false,
+                message: "Session is invalid or has been terminated. Please log in again.",
+            });
+        }
+
+        // 6. Check session expiry
+        if (session.expiresAt <= new Date()) {
+            session.status = "expired";
+            await session.save();
+
+            return res.status(401).json({
+                success: false,
+                message: "Your session has expired. Please log in again.",
+            });
+        }
+
+        // 7. Find the user
         const user = await User.findById(decoded.id);
 
         if (!user) {
@@ -48,7 +83,7 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // Check whether account is active
+        // 8. Check whether the account is active
         if (!user.isActive) {
             return res.status(403).json({
                 success: false,
@@ -56,12 +91,17 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // Attach authenticated user to request
-        req.user = user;
+        // 9. Update last activity time
+        session.lastActivityAt = new Date();
+        await session.save();
 
-        // Continue to next middleware or controller
+        // 10. Attach user and session to request
+        req.user = user;
+        req.session = session;
+
         next();
     } catch (error) {
+        // Handle expired JWT
         if (error.name === "TokenExpiredError") {
             return res.status(401).json({
                 success: false,
@@ -69,6 +109,7 @@ const protect = async (req, res, next) => {
             });
         }
 
+        // Handle invalid JWT
         if (error.name === "JsonWebTokenError") {
             return res.status(401).json({
                 success: false,
