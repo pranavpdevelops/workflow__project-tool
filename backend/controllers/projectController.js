@@ -377,3 +377,26 @@ export const deleteProject = async (req, res, next) => {
         next(error);
     }
 };
+
+// Get all projects assigned to the logged-in employee
+export const getMyProjects = async (req, res, next) => {
+    try {
+        const employeeId = req.user._id;
+
+        const projects = await Project.find({
+            teamMembers: employeeId,
+        })
+            .populate("manager", "name email")
+            .populate("teamMembers", "name email department designation")
+            .populate("createdBy", "name email")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: projects.length,
+            projects,
+        });
+    } catch (error) {
+        next(error);
+    }
+};

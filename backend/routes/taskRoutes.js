@@ -7,6 +7,7 @@ import {
     getTaskById,
     updateTask,
     deleteTask,
+    reassignRejectedTask,
 } from "../controllers/taskController.js";
 
 import protect from "../middleware/authmiddleware.js";
@@ -28,6 +29,9 @@ router.get("/:id", getTaskById);
 
 // Update task details
 router.put("/:id", updateTask);
+
+// Reassign a rejected task to the same employee
+router.patch("/:id/reassign", reassignRejectedTask);
 
 // Delete task
 router.delete("/:id", deleteTask);

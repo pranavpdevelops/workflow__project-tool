@@ -15,7 +15,8 @@ const conversationSchema = new mongoose.Schema(
                 validator: function (participants) {
                     return participants.length === 2;
                 },
-                message: "A conversation must have exactly two participants",
+                message:
+                    "A conversation must have exactly two participants",
             },
         },
 
@@ -46,13 +47,7 @@ const conversationSchema = new mongoose.Schema(
     }
 );
 
-// Prevent duplicate conversations for the same two users
-conversationSchema.index(
-    { participants: 1 },
-    { unique: true }
-);
-
-// Efficiently retrieve conversations by participant
+// Non-unique index: one user can participate in multiple conversations
 conversationSchema.index({
     participants: 1,
     lastMessageAt: -1,

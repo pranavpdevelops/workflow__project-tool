@@ -1,0 +1,421 @@
+.employee-dashboard {
+    width: 100%;
+    min-height: 100%;
+    padding: 28px;
+    color: #172554;
+    box-sizing: border-box;
+}
+
+.employee-dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.employee-dashboard-eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.employee-dashboard-heading h1 {
+    margin: 8px 0 0;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.employee-dashboard-heading p {
+    margin: 7px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.employee-dashboard-view-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 15px;
+    border-radius: 10px;
+    background: #2563eb;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.employee-dashboard-view-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+.employee-dashboard-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 170px;
+    padding: 27px 30px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #1d4ed8, #0891b2);
+    color: white;
+    box-shadow: 0 12px 28px rgba(37, 99, 235, 0.16);
+}
+
+.employee-dashboard-welcome span {
+    color: #bfdbfe;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.employee-dashboard-welcome h2 {
+    max-width: 520px;
+    margin: 10px 0 8px;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.employee-dashboard-welcome p {
+    max-width: 500px;
+    margin: 0;
+    color: #dbeafe;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.employee-dashboard-welcome-icon {
+    display: grid;
+    place-items: center;
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.13);
+    color: white;
+}
+
+.employee-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.employee-dashboard-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 105px;
+    padding: 18px;
+    border: 1px solid #e8eef8;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.035);
+    transition: 0.25s ease;
+}
+
+.employee-dashboard-stat:hover {
+    transform: translateY(-4px);
+}
+
+.employee-dashboard-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 13px;
+}
+
+.employee-stat-blue .employee-dashboard-stat-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.employee-stat-orange .employee-dashboard-stat-icon {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.employee-stat-green .employee-dashboard-stat-icon {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.employee-stat-purple .employee-dashboard-stat-icon {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.employee-dashboard-stat span {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.employee-dashboard-stat h2 {
+    margin: 5px 0 0;
+    color: #172554;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+/* Upcoming tasks */
+
+.employee-dashboard-tasks {
+    overflow: hidden;
+    border: 1px solid #e8eef8;
+    border-radius: 16px;
+    background: white;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.035);
+}
+
+.employee-dashboard-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 21px 23px;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.employee-dashboard-section-header h2 {
+    margin: 0;
+    color: #172554;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.employee-dashboard-section-header p {
+    margin: 6px 0 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.employee-dashboard-section-header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.employee-dashboard-task-list {
+    padding: 0 22px;
+}
+
+.employee-dashboard-task-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 0;
+    border-bottom: 1px solid #edf1f7;
+}
+
+.employee-dashboard-task-row:last-child {
+    border-bottom: none;
+}
+
+.employee-dashboard-task-icon {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.employee-dashboard-task-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.employee-dashboard-task-info strong {
+    overflow: hidden;
+    color: #172554;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.employee-dashboard-task-info span {
+    color: #94a3b8;
+    font-size: 10px;
+}
+
+.employee-dashboard-task-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 110px;
+}
+
+.employee-dashboard-progress-track {
+    flex: 1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #eaf0f8;
+}
+
+.employee-dashboard-progress-track div {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+}
+
+.employee-dashboard-task-progress span {
+    color: #475569;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.employee-dashboard-task-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.employee-dashboard-loading,
+.employee-dashboard-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 190px;
+    gap: 10px;
+    color: #64748b;
+    font-size: 12px;
+    text-align: center;
+}
+
+.employee-dashboard-empty h3 {
+    margin: 0;
+    color: #172554;
+    font-size: 14px;
+}
+
+.employee-dashboard-empty p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.employee-dashboard-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 11px;
+}
+
+.employee-dashboard-spin {
+    animation: employee-dashboard-spin 1s linear infinite;
+}
+
+@keyframes employee-dashboard-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .employee-dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .employee-dashboard {
+        padding: 16px;
+    }
+
+    .employee-dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .employee-dashboard-heading h1 {
+        font-size: 24px;
+    }
+
+    .employee-dashboard-welcome {
+        padding: 21px;
+    }
+
+    .employee-dashboard-welcome h2 {
+        font-size: 19px;
+    }
+
+    .employee-dashboard-welcome-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .employee-dashboard-task-row {
+        flex-wrap: wrap;
+    }
+
+    .employee-dashboard-task-info {
+        flex-basis: calc(100% - 55px);
+    }
+
+    .employee-dashboard-task-progress {
+        margin-left: 52px;
+    }
+
+    .employee-dashboard-task-date {
+        margin-left: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .employee-dashboard-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+    }
+
+    .employee-dashboard-stat {
+        gap: 9px;
+        min-height: 85px;
+        padding: 11px;
+    }
+
+    .employee-dashboard-stat-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .employee-dashboard-stat h2 {
+        font-size: 21px;
+    }
+
+    .employee-dashboard-welcome-icon {
+        display: none;
+    }
+}

@@ -389,3 +389,113 @@ export const deleteTask = async (req, res, next) => {
         next(error);
     }
 };
+
+
+
+
+export const reassignRejectedTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const { assignedTo } = req.body;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid task ID",
+            });
+        }
+
+        const task = await Task.findById(id);
+
+        if (!task) {
+            return res.status(404).json({
+                success: false,
+                message: "Task not found",
+            });
+        }
+
+        if (task.acceptanceStatus !== "rejected") {
+            return res.status(400).json({
+                success: false,
+                message: "Only rejected tasks can be reassigned",
+            });
+        }
+
+        // Use the selected employee, or retain the current employee.
+        const targetEmployeeId = assignedTo || task.assignedTo;
+
+        // Validate employee, project and project-team membership.
+        await validateProjectAssignment(
+            task.project,
+            targetEmployeeId
+        );
+
+        const previousEmployeeId = task.assignedTo;
+
+        // Assign the task to the selected employee.
+        task.assignedTo = targetEmployeeId;
+
+        // Reset the task so the employee can review it again.
+        task.acceptanceStatus = "pending";
+        task.rejectionReason = "";
+        task.status = "todo";
+        task.progress = 0;
+
+        await task.save();
+
+        // Notify the newly assigned employee.
+        try {
+            await createNotification({
+                recipient: targetEmployeeId,
+                sender: req.user._id,
+                type: "task-assigned",
+                title: "Task Reassigned",
+                message: `The task "${task.title}" has been reassigned to you. Please review and accept it.`,
+                relatedTask: task._id,
+                relatedProject: task.project,
+                link: "/employee/tasks",
+            });
+        } catch (notificationError) {
+            console.error(
+                "Task reassignment notification error:",
+                notificationError.message
+            );
+        }
+
+        // Record reassignment activity.
+        try {
+            await createActivity({
+                user: req.user._id,
+                action: "task-reassigned",
+                description: `Admin reassigned "${task.title}" to another employee or reassigned it to the same employee`,
+                entityType: "Task",
+                entityId: task._id,
+                ipAddress: req.ip,
+                metadata: {
+                    taskTitle: task.title,
+                    previousEmployee: previousEmployeeId,
+                    assignedTo: targetEmployeeId,
+                    project: task.project,
+                },
+            });
+        } catch (activityError) {
+            console.error(
+                "Task reassignment activity error:",
+                activityError.message
+            );
+        }
+
+        const updatedTask = await Task.findById(task._id)
+            .populate("project", "name projectCode")
+            .populate("assignedTo", "name email")
+            .populate("assignedBy", "name email");
+
+        return res.status(200).json({
+            success: true,
+            message: "Task reassigned successfully",
+            task: updatedTask,
+        });
+    } catch (error) {
+        next(error);
+    }
+};

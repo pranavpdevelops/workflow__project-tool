@@ -17,7 +17,7 @@ import {
 
 // Routes
 import authRoutes from "./routes/authroutes.js";
-import employeeRoutes from "./routes/employeeRoutes.js";
+import employeeRoutes from "./routes/employeeroutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
@@ -28,6 +28,8 @@ import employeeBugRoutes from "./routes/employeeBugRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 import chatAttachmentRoutes from "./routes/chatAttachmentRoutes.js";
 import chatStatusRoutes from "./routes/chatStatusRoutes.js";
+import sessionRoutes from "./routes/sessionRoutes.js";
+import employeeProjectRoutes from "./routes/employeeProjectRoutes.js";
 
 // Socket.IO
 import { configureChatSocket } from "./sockets/chatSocket.js";
@@ -67,7 +69,6 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 // Static file uploads
-app.use("/uploads", express.static("uploads"));
 
 // API rate limiter
 const apiLimiter = rateLimit({
@@ -133,6 +134,11 @@ app.use("/api/chat", chatRoutes);
 app.use("/api/chat", chatAttachmentRoutes);
 
 app.use("/api/chat", chatStatusRoutes);
+
+app.use("/api/employee/projects", employeeProjectRoutes);
+
+app.use("/api/sessions", sessionRoutes);
+
 
 // Handle unknown routes
 app.use(notFound);

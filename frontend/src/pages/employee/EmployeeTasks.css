@@ -1,0 +1,704 @@
+.employee-tasks-page {
+    width: 100%;
+    min-height: 100%;
+    padding: 28px;
+    color: #172554;
+}
+
+.employee-tasks-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.employee-tasks-eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.employee-tasks-header h1 {
+    margin: 8px 0;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.employee-tasks-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.employee-refresh-button,
+.employee-update-progress-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 0;
+    border-radius: 11px;
+    padding: 12px 17px;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.employee-refresh-button:hover,
+.employee-update-progress-button:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+}
+
+.employee-refresh-button:disabled,
+.employee-task-actions button:disabled,
+.employee-update-progress-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.employee-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.employee-message button {
+    display: flex;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.employee-message-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.employee-message-success {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.employee-task-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.employee-task-stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 20px;
+    background: white;
+    border: 1px solid #e8eef8;
+    border-radius: 17px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.035);
+}
+
+.employee-task-stat-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+}
+
+.employee-task-stat-icon.blue {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.employee-task-stat-icon.orange {
+    background: #fff7ed;
+    color: #ea580c;
+}
+
+.employee-task-stat-icon.teal {
+    background: #f0fdfa;
+    color: #0d9488;
+}
+
+.employee-task-stat-icon.purple {
+    background: #f5f3ff;
+    color: #7c3aed;
+}
+
+.employee-task-stat span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.employee-task-stat h3 {
+    margin: 4px 0 0;
+    color: #172554;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.employee-task-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.employee-task-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 15px;
+    height: 46px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: #94a3b8;
+}
+
+.employee-task-search input {
+    width: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #172554;
+    font-size: 13px;
+}
+
+.employee-task-toolbar select,
+.employee-progress-fields select,
+.employee-progress-fields input {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    outline: none;
+    background: white;
+    color: #334155;
+    font-size: 13px;
+}
+
+.employee-task-toolbar select:focus,
+.employee-progress-fields select:focus,
+.employee-progress-fields input:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.employee-task-list {
+    display: grid;
+    gap: 17px;
+}
+
+.employee-task-card {
+    min-width: 0;
+    padding: 23px;
+    background: white;
+    border: 1px solid #e8eef8;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.employee-task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+}
+
+.employee-task-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.employee-task-card-title {
+    min-width: 0;
+}
+
+.employee-task-label {
+    color: #2563eb;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.employee-task-card-title h3 {
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+    color: #172554;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.employee-task-card-title p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.employee-acceptance-badge {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: capitalize;
+}
+
+.employee-acceptance-badge.pending {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.employee-acceptance-badge.accepted {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.employee-acceptance-badge.rejected {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.employee-task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 17px;
+    margin: 19px 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.employee-task-meta>span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.employee-priority {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.employee-priority.high,
+.employee-priority.critical {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.employee-priority.medium {
+    background: #fff7ed;
+    color: #c2410c;
+}
+
+.employee-priority.low {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.employee-task-status-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.employee-task-status-row strong {
+    color: #334155;
+}
+
+.employee-task-progress-track {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #eaf0f8;
+}
+
+.employee-task-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #2563eb, #14b8a6);
+    transition: width 0.35s ease;
+}
+
+.employee-task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 21px;
+}
+
+.employee-task-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.employee-accept-button {
+    background: #059669;
+    color: white;
+}
+
+.employee-accept-button:hover {
+    background: #047857;
+}
+
+.employee-reject-button {
+    background: #fff1f2;
+    color: #be123c;
+}
+
+.employee-reject-button:hover {
+    background: #ffe4e6;
+}
+
+.employee-progress-editor {
+    margin-top: 22px;
+    padding: 18px;
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    background: #f8fbff;
+}
+
+.employee-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.employee-progress-heading h4 {
+    margin: 0;
+    color: #172554;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.employee-progress-heading span {
+    color: #059669;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.employee-progress-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px;
+    margin-bottom: 15px;
+}
+
+.employee-progress-fields label,
+.employee-reject-modal label {
+    display: grid;
+    gap: 8px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.employee-progress-fields input,
+.employee-progress-fields select {
+    width: 100%;
+}
+
+.employee-update-progress-button {
+    min-height: 40px;
+    padding: 0 15px;
+    font-size: 12px;
+}
+
+.employee-rejection-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #fff1f2;
+    color: #be123c;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.employee-task-empty {
+    display: flex;
+    min-height: 260px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 17px;
+    background: white;
+    color: #94a3b8;
+    text-align: center;
+}
+
+.employee-task-empty h3 {
+    margin: 15px 0 5px;
+    color: #334155;
+    font-size: 17px;
+}
+
+.employee-task-empty p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.employee-loading-icon {
+    animation: employee-spin 1s linear infinite;
+}
+
+@keyframes employee-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Reject task modal */
+
+.employee-reject-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: grid;
+    place-items: center;
+    overflow-y: auto;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(5px);
+}
+
+.employee-reject-modal {
+    width: min(100%, 480px);
+    max-height: calc(100dvh - 36px);
+    overflow-y: auto;
+    padding: 23px;
+    border-radius: 19px;
+    background: white;
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+}
+
+.employee-reject-modal-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.employee-reject-modal-header h3 {
+    margin: 0 0 7px;
+    color: #172554;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.employee-reject-modal-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.employee-reject-modal-header button {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #475569;
+    cursor: pointer;
+}
+
+.employee-reject-modal textarea {
+    width: 100%;
+    min-height: 115px;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    outline: none;
+    color: #172554;
+    font: inherit;
+    font-size: 13px;
+}
+
+.employee-reject-modal textarea:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.employee-reject-character-count {
+    display: block;
+    margin-top: 6px;
+    color: #94a3b8;
+    font-size: 11px;
+    text-align: right;
+}
+
+.employee-reject-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.employee-reject-modal-actions button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.employee-cancel-button {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.employee-confirm-reject-button {
+    background: #dc2626;
+    color: white;
+}
+
+.employee-confirm-reject-button:disabled,
+.employee-cancel-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsive */
+
+@media (max-width: 1050px) {
+    .employee-task-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .employee-tasks-page {
+        padding: 18px 14px;
+    }
+
+    .employee-tasks-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .employee-refresh-button {
+        width: 100%;
+    }
+
+    .employee-task-stats {
+        gap: 10px;
+    }
+
+    .employee-task-stat {
+        gap: 9px;
+        padding: 13px;
+    }
+
+    .employee-task-stat-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .employee-task-stat h3 {
+        font-size: 21px;
+    }
+
+    .employee-task-stat span {
+        font-size: 10px;
+    }
+
+    .employee-task-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .employee-task-toolbar select {
+        width: 100%;
+    }
+
+    .employee-task-card {
+        padding: 17px;
+    }
+
+    .employee-task-card-top {
+        flex-direction: column;
+    }
+
+    .employee-task-meta {
+        gap: 11px;
+    }
+
+    .employee-progress-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-task-actions {
+        flex-direction: column;
+    }
+
+    .employee-task-actions button {
+        width: 100%;
+    }
+
+    .employee-progress-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .employee-reject-modal {
+        padding: 18px;
+    }
+}

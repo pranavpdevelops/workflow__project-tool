@@ -9,14 +9,26 @@ import {
     uploadChatAttachment,
 } from "../controllers/chatAttachmentController.js";
 
+import {
+    downloadChatAttachment,
+} from "../controllers/chatAttachmentDownloadController.js";
+
 const router = express.Router();
 
+// Upload an attachment to a conversation
 router.post(
     "/:conversationId/attachments",
     protect,
     verifyConversationParticipant,
     upload.single("file"),
     uploadChatAttachment
+);
+
+// Securely download an attachment
+router.get(
+    "/attachments/:filename",
+    protect,
+    downloadChatAttachment
 );
 
 export default router;

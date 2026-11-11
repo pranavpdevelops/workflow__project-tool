@@ -243,3 +243,46 @@ export const deactivateEmployee = async (req, res, next) => {
         next(error);
     }
 };
+
+// Activate an employee
+export const activateEmployee = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+
+        if (!mongoose.isValidObjectId(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid employee ID",
+            });
+        }
+
+        const employee = await User.findOne({
+            _id: id,
+            role: "employee",
+        });
+
+        if (!employee) {
+            return res.status(404).json({
+                success: false,
+                message: "Employee not found",
+            });
+        }
+
+        if (employee.isActive) {
+            return res.status(400).json({
+                success: false,
+                message: "Employee is already active",
+            });
+        }
+
+        employee.isActive = true;
+        await employee.save();
+
+        return res.status(200).json({
+            success: true,
+            message: "Employee activated successfully",
+        });
+    } catch (error) {
+        next(error);
+    }
+};
