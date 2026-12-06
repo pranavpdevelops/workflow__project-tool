@@ -947,3 +947,347 @@
         gap: 8px;
     }
 }
+
+/* =========================================
+   CHAT MESSAGE ALIGNMENT FIX
+========================================= */
+
+.wf-chat-message-row {
+    width: 100%;
+    display: flex;
+}
+
+.wf-chat-message-row.mine {
+    justify-content: flex-end;
+}
+
+.wf-chat-message-row.theirs {
+    justify-content: flex-start;
+}
+
+.wf-chat-message-content {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 85%;
+    min-width: 0;
+}
+
+.wf-chat-message-bubble {
+    width: fit-content;
+    min-width: 90px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px 8px;
+    overflow-wrap: anywhere;
+}
+
+.wf-chat-message-bubble span {
+    display: block;
+    white-space: nowrap;
+    margin-top: 7px;
+    font-size: 10px;
+    line-height: 1.3;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .wf-chat-message-content {
+        max-width: 92%;
+    }
+}
+
+/* ========================================
+   WORKFLOW CHAT - DARK MODE
+======================================== */
+
+/* Main page */
+
+:root[data-theme="dark"] .wf-chat-page {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-heading h1,
+:root[data-theme="dark"] .wf-chat-sidebar-heading h2,
+:root[data-theme="dark"] .wf-chat-main-header h3,
+:root[data-theme="dark"] .wf-chat-welcome h2 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-heading p,
+:root[data-theme="dark"] .wf-chat-welcome p,
+:root[data-theme="dark"] .wf-chat-loading,
+:root[data-theme="dark"] .wf-chat-no-conversations,
+:root[data-theme="dark"] .wf-chat-contact-empty {
+    color: var(--wf-muted);
+}
+
+/* Main chat container */
+
+:root[data-theme="dark"] .wf-chat-container {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 8px 30px #00000020;
+}
+
+/* Sidebar */
+
+:root[data-theme="dark"] .wf-chat-sidebar {
+    background: var(--wf-surface);
+    border-right-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-chat-sidebar-heading>span {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .wf-chat-search {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .wf-chat-search input {
+    background: transparent;
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+/* New conversation panel */
+
+:root[data-theme="dark"] .wf-chat-new {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-chat-new label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-new select {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+/* Conversation list */
+
+:root[data-theme="dark"] .wf-chat-conversation:hover {
+    background: var(--wf-hover);
+}
+
+:root[data-theme="dark"] .wf-chat-conversation.active {
+    background: #1e3a5f;
+}
+
+:root[data-theme="dark"] .wf-chat-conversation-info strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-conversation-info span {
+    color: var(--wf-muted);
+}
+
+/* Chat main area */
+
+:root[data-theme="dark"] .wf-chat-main {
+    background: var(--wf-background);
+}
+
+:root[data-theme="dark"] .wf-chat-main-header {
+    background: var(--wf-surface);
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-chat-main-header>div:last-child>span {
+    color: var(--wf-muted);
+}
+
+/* Message bubbles */
+
+:root[data-theme="dark"] .wf-chat-message-row.theirs .wf-chat-message-bubble {
+    background: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .wf-chat-message-row.mine .wf-chat-message-bubble {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* Deleted messages */
+
+:root[data-theme="dark"] .wf-chat-message-bubble.deleted {
+    background: #1e293b;
+    border-color: #475569;
+    color: #94a3b8;
+}
+
+:root[data-theme="dark"] .wf-chat-deleted-text {
+    color: #cbd5e1;
+}
+
+/* Welcome and empty states */
+
+:root[data-theme="dark"] .wf-chat-welcome>div {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .wf-chat-message-empty {
+    color: var(--wf-muted);
+}
+
+/* Composer */
+
+:root[data-theme="dark"] .wf-chat-composer {
+    background: var(--wf-surface);
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-chat-composer input {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-composer input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .wf-chat-composer input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px #1e3a5f;
+}
+
+/* Attachments */
+
+:root[data-theme="dark"] .wf-chat-image-attachment {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .wf-chat-image-loading {
+    background: #1e293b;
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .wf-chat-file-attachment {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-chat-file-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .wf-chat-file-info strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-file-info span {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .wf-chat-file-attachment>button {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Attachment button */
+
+:root[data-theme="dark"] .wf-chat-composer .wf-chat-attach-button {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .wf-chat-composer .wf-chat-attach-button:hover {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Upload progress */
+
+:root[data-theme="dark"] .wf-chat-upload-progress {
+    background: #1e293b;
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-chat-upload-progress>div:first-child {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .wf-chat-upload-progress strong {
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .wf-chat-upload-track {
+    background: #334155;
+}
+
+:root[data-theme="dark"] .wf-chat-attachment-hint {
+    background: var(--wf-surface);
+    color: var(--wf-muted);
+}
+
+/* Clear conversation button */
+
+:root[data-theme="dark"] .wf-chat-clear-button {
+    background: var(--wf-surface);
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .wf-chat-clear-button:hover:not(:disabled) {
+    background: #451f27;
+}
+
+/* Delete message button */
+
+:root[data-theme="dark"] .wf-chat-delete-message {
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .wf-chat-delete-message:hover {
+    background: #451f27;
+}
+
+/* Error message */
+
+:root[data-theme="dark"] .wf-chat-error {
+    background: #451f27;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .wf-chat-error button {
+    color: #fca5a5;
+}
+
+/* Scrollbars */
+
+:root[data-theme="dark"] .wf-chat-messages,
+:root[data-theme="dark"] .wf-chat-conversation-list {
+    scrollbar-color: #64748b #1e293b;
+}
+
+:root[data-theme="dark"] .wf-chat-messages::-webkit-scrollbar-track,
+:root[data-theme="dark"] .wf-chat-conversation-list::-webkit-scrollbar-track {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .wf-chat-messages::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .wf-chat-conversation-list::-webkit-scrollbar-thumb {
+    background: #64748b;
+}
+
+:root[data-theme="dark"] .wf-chat-messages::-webkit-scrollbar-thumb:hover,
+:root[data-theme="dark"] .wf-chat-conversation-list::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}

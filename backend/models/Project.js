@@ -14,6 +14,7 @@ const projectSchema = new mongoose.Schema(
             type: String,
             required: [true, "Project description is required"],
             trim: true,
+            maxlength: [5000, "Project description cannot exceed 5000 characters"],
         },
 
         projectCode: {
@@ -22,6 +23,11 @@ const projectSchema = new mongoose.Schema(
             unique: true,
             uppercase: true,
             trim: true,
+            maxlength: [30, "Project code cannot exceed 30 characters"],
+            match: [
+                /^[A-Z0-9_-]+$/,
+                "Project code can contain only letters, numbers, hyphens and underscores",
+            ],
         },
 
         startDate: {
@@ -63,6 +69,7 @@ const projectSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,
+            index: true,
         },
 
         teamMembers: [
@@ -112,6 +119,10 @@ projectSchema.pre("validate", function () {
         }
     }
 });
+
+// Query performance indexes
+projectSchema.index({ teamMembers: 1 });
+projectSchema.index({ status: 1, createdAt: -1 });
 
 const Project = mongoose.model("Project", projectSchema);
 

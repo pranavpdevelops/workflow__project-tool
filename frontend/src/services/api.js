@@ -13,13 +13,22 @@ const api = axios.create({
     timeout: 20000,
 });
 
-// Attach JWT token to every authenticated request
+// ========================================
+// REQUEST INTERCEPTOR
+// ========================================
+
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem("workflow_token");
+        try {
+            const token = localStorage.getItem("workflow_token");
 
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
+            if (token) {
+                config.headers.Authorization = `Bearer ${token}`;
+            }
+        } catch (error) {
+            if (import.meta.env.DEV) {
+                console.error("Unable to access authentication storage.");
+            }
         }
 
         return config;
@@ -27,17 +36,26 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-// Handle expired or invalid authentication
+// ========================================
+// RESPONSE INTERCEPTOR
+// ========================================
+
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
-            const isLoginRequest = error.config?.url?.includes("/auth/login");
-
-            if (!isLoginRequest) {
-                localStorage.removeItem("workflow_token");
-            }
+        if (import.meta.env.DEV) {
+            console.error("API ERROR:", {
+                url: error.config?.url,
+                status: error.response?.status,
+                message: error.response?.data?.message || error.message,
+            });
         }
+
+        // 401: Authentication failed or session expired.
+        // Keep the token here; let the authentication flow handle logout.
+
+        // 403: User is authenticated but does not have permission.
+        // Do not log the user out.
 
         return Promise.reject(error);
     }

@@ -710,3 +710,220 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ========================================
+   EMPLOYEE PROJECTS - DARK MODE
+======================================== */
+
+:root[data-theme="dark"] .employee-projects-page {
+    color: var(--wf-text);
+}
+
+/* Headings and text */
+
+:root[data-theme="dark"] .employee-projects-heading h1,
+:root[data-theme="dark"] .employee-projects-results h2,
+:root[data-theme="dark"] .employee-project-stat strong,
+:root[data-theme="dark"] .employee-project-title h3,
+:root[data-theme="dark"] .project-progress-heading strong,
+:root[data-theme="dark"] .project-manager-info strong,
+:root[data-theme="dark"] .employee-projects-empty h3,
+:root[data-theme="dark"] .employee-project-modal-header h2,
+:root[data-theme="dark"] .employee-project-modal-body h3,
+:root[data-theme="dark"] .project-modal-info-grid strong,
+:root[data-theme="dark"] .project-team-list strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-projects-heading p,
+:root[data-theme="dark"] .employee-project-stat span,
+:root[data-theme="dark"] .employee-projects-results span,
+:root[data-theme="dark"] .employee-project-title p,
+:root[data-theme="dark"] .employee-project-priority span,
+:root[data-theme="dark"] .project-progress-heading span,
+:root[data-theme="dark"] .employee-project-details>div,
+:root[data-theme="dark"] .project-manager-info span,
+:root[data-theme="dark"] .employee-projects-empty p,
+:root[data-theme="dark"] .employee-project-modal-body>p,
+:root[data-theme="dark"] .project-modal-info-grid span,
+:root[data-theme="dark"] .project-team-list span {
+    color: var(--wf-muted);
+}
+
+/* Cards */
+
+:root[data-theme="dark"] .employee-project-stat,
+:root[data-theme="dark"] .employee-project-card,
+:root[data-theme="dark"] .employee-projects-empty,
+:root[data-theme="dark"] .employee-project-modal {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 20px #00000020;
+}
+
+/* Stat icons */
+
+:root[data-theme="dark"] .project-stat-icon.blue,
+:root[data-theme="dark"] .employee-project-card-icon,
+:root[data-theme="dark"] .project-empty-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .project-stat-icon.green {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .project-stat-icon.purple {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .project-stat-icon.orange {
+    background: #713f12;
+    color: #fdba74;
+}
+
+/* Search and filters */
+
+:root[data-theme="dark"] .employee-projects-search,
+:root[data-theme="dark"] .employee-projects-toolbar select {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-projects-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-projects-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-projects-search button {
+    color: var(--wf-muted);
+}
+
+/* Refresh button */
+
+:root[data-theme="dark"] .employee-projects-refresh {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .employee-projects-refresh:hover {
+    background: var(--wf-hover);
+}
+
+/* Project status badges */
+
+:root[data-theme="dark"] .project-status-badge {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .project-status-badge.active {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .project-status-badge.completed {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .project-status-badge.planning {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .project-status-badge.on-hold {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .project-status-badge.cancelled {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Priority labels */
+
+:root[data-theme="dark"] .priority-low {
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .priority-medium {
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .priority-high {
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .priority-critical {
+    color: #fca5a5;
+}
+
+/* Progress and project details */
+
+:root[data-theme="dark"] .project-progress-track {
+    background: #334155;
+}
+
+:root[data-theme="dark"] .employee-project-details {
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-project-details svg {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-project-card-footer button {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .employee-project-card-footer button:hover {
+    background: #27466e;
+}
+
+/* Loading and error states */
+
+:root[data-theme="dark"] .employee-projects-error {
+    background: #451f27;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .employee-projects-error button {
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .employee-projects-loading {
+    background: transparent;
+    color: var(--wf-muted);
+}
+
+/* Project details modal */
+
+:root[data-theme="dark"] .employee-project-modal-header,
+:root[data-theme="dark"] .employee-project-modal-footer {
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-project-modal-header button {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .project-modal-info-grid>div {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .project-team-avatar {
+    background: #1e3a5f;
+    color: #93c5fd;
+}

@@ -8,12 +8,12 @@ import {
     Users,
     Clock,
     CheckCircle2,
-    AlertCircle,
     CircleDot,
     X,
 } from "lucide-react";
 
 import api from "../../services/api";
+import Alert from "../../components/common/Alert";
 import "./MyProjects.css";
 
 const statusOptions = [
@@ -68,17 +68,24 @@ const getDaysRemaining = (endDate) => {
 function MyProjects() {
     const [projects, setProjects] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
     const [selectedProject, setSelectedProject] = useState(null);
 
+    // Center popup alert
+    const [alertConfig, setAlertConfig] = useState(null);
+
+    const closeAlert = () => {
+        setAlertConfig(null);
+    };
+
     const fetchProjects = async () => {
         try {
             setLoading(true);
-            setError("");
 
-            const response = await api.get("/employee/projects/my-projects");
+            const response = await api.get(
+                "/employee/projects/my-projects"
+            );
 
             const data = response.data;
 
@@ -91,10 +98,13 @@ function MyProjects() {
         } catch (err) {
             console.error("Employee projects error:", err);
 
-            setError(
-                err.response?.data?.message ||
-                "Unable to load your projects. Please try again."
-            );
+            setAlertConfig({
+                type: "error",
+                title: "Unable to Load Projects",
+                message:
+                    err.response?.data?.message ||
+                    "Unable to load your projects. Please try again.",
+            });
         } finally {
             setLoading(false);
         }
@@ -157,6 +167,16 @@ function MyProjects() {
 
     return (
         <div className="employee-projects-page">
+
+            {/* Center Alert Popup */}
+            <Alert
+                show={Boolean(alertConfig)}
+                type={alertConfig?.type}
+                title={alertConfig?.title}
+                message={alertConfig?.message}
+                onClose={closeAlert}
+            />
+
             <div className="employee-projects-heading">
                 <div>
                     <span className="employee-projects-eyebrow">
@@ -178,16 +198,6 @@ function MyProjects() {
                     Refresh
                 </button>
             </div>
-
-            {error && (
-                <div className="employee-projects-error">
-                    <AlertCircle size={19} />
-                    <span>{error}</span>
-                    <button type="button" onClick={fetchProjects}>
-                        Try again
-                    </button>
-                </div>
-            )}
 
             <div className="employee-projects-stats">
                 <div className="employee-project-stat">

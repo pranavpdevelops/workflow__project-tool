@@ -6,7 +6,21 @@ import Task from "../models/Task.js";
 import { createNotification } from "../services/notificationService.js";
 import { createActivity } from "../services/activityService.js";
 
-// Employee accepts an assigned task
+// ========================================
+// HELPER: FIND TASK OWNED BY EMPLOYEE
+// ========================================
+
+const findEmployeeTask = async (taskId, employeeId) => {
+    return Task.findOne({
+        _id: taskId,
+        assignedTo: employeeId,
+    });
+};
+
+// ========================================
+// EMPLOYEE ACCEPTS A TASK
+// ========================================
+
 export const acceptTask = async (req, res, next) => {
     try {
         const { id } = req.params;
@@ -18,31 +32,45 @@ export const acceptTask = async (req, res, next) => {
             });
         }
 
-        const task = await Task.findOne({
-            _id: id,
-            assignedTo: req.user._id,
-        });
+        // Atomically accept only a task that is still pending
+        const task = await Task.findOneAndUpdate(
+            {
+                _id: id,
+                assignedTo: req.user._id,
+                acceptanceStatus: "pending",
+            },
+            {
+                $set: {
+                    acceptanceStatus: "accepted",
+                    rejectionReason: "",
+                },
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
 
         if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found or not assigned to you",
-            });
-        }
+            const existingTask = await findEmployeeTask(
+                id,
+                req.user._id
+            );
 
-        if (task.acceptanceStatus !== "pending") {
+            if (!existingTask) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Task not found or not assigned to you",
+                });
+            }
+
             return res.status(409).json({
                 success: false,
-                message: `This task has already been ${task.acceptanceStatus}`,
+                message: `This task has already been ${existingTask.acceptanceStatus}`,
             });
         }
 
-        task.acceptanceStatus = "accepted";
-        task.rejectionReason = "";
-
-        await task.save();
-
-        // Record task acceptance activity
+        // Record activity
         try {
             await createActivity({
                 user: req.user._id,
@@ -63,7 +91,7 @@ export const acceptTask = async (req, res, next) => {
             );
         }
 
-        // Notify the Admin who assigned the task
+        // Notify assigning Admin
         try {
             await createNotification({
                 recipient: task.assignedBy,
@@ -92,11 +120,14 @@ export const acceptTask = async (req, res, next) => {
     }
 };
 
-// Employee rejects an assigned task
+// ========================================
+// EMPLOYEE REJECTS A TASK
+// ========================================
+
 export const rejectTask = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { rejectionReason } = req.body;
+        const { rejectionReason } = req.body || {};
 
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
@@ -106,7 +137,6 @@ export const rejectTask = async (req, res, next) => {
         }
 
         if (
-            !rejectionReason ||
             typeof rejectionReason !== "string" ||
             !rejectionReason.trim()
         ) {
@@ -116,38 +146,54 @@ export const rejectTask = async (req, res, next) => {
             });
         }
 
-        if (rejectionReason.trim().length > 500) {
+        const cleanReason = rejectionReason.trim();
+
+        if (cleanReason.length > 500) {
             return res.status(400).json({
                 success: false,
                 message: "Rejection reason cannot exceed 500 characters",
             });
         }
 
-        const task = await Task.findOne({
-            _id: id,
-            assignedTo: req.user._id,
-        });
+        // Atomically reject only a pending task owned by this employee
+        const task = await Task.findOneAndUpdate(
+            {
+                _id: id,
+                assignedTo: req.user._id,
+                acceptanceStatus: "pending",
+            },
+            {
+                $set: {
+                    acceptanceStatus: "rejected",
+                    rejectionReason: cleanReason,
+                },
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
 
         if (!task) {
-            return res.status(404).json({
-                success: false,
-                message: "Task not found or not assigned to you",
-            });
-        }
+            const existingTask = await findEmployeeTask(
+                id,
+                req.user._id
+            );
 
-        if (task.acceptanceStatus !== "pending") {
+            if (!existingTask) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Task not found or not assigned to you",
+                });
+            }
+
             return res.status(409).json({
                 success: false,
-                message: `This task has already been ${task.acceptanceStatus}`,
+                message: `This task has already been ${existingTask.acceptanceStatus}`,
             });
         }
 
-        task.acceptanceStatus = "rejected";
-        task.rejectionReason = rejectionReason.trim();
-
-        await task.save();
-
-        // Record task rejection activity
+        // Record activity
         try {
             await createActivity({
                 user: req.user._id,
@@ -168,7 +214,7 @@ export const rejectTask = async (req, res, next) => {
             );
         }
 
-        // Notify the Admin who assigned the task
+        // Notify assigning Admin
         try {
             await createNotification({
                 recipient: task.assignedBy,
@@ -197,7 +243,10 @@ export const rejectTask = async (req, res, next) => {
     }
 };
 
-// Get tasks assigned to the logged-in employee
+// ========================================
+// GET LOGGED-IN EMPLOYEE'S TASKS
+// ========================================
+
 export const getMyTasks = async (req, res, next) => {
     try {
         const tasks = await Task.find({
@@ -217,11 +266,14 @@ export const getMyTasks = async (req, res, next) => {
     }
 };
 
-// Update progress of an accepted task
+// ========================================
+// UPDATE ACCEPTED TASK PROGRESS
+// ========================================
+
 export const updateMyTaskProgress = async (req, res, next) => {
     try {
         const { id } = req.params;
-        const { status, progress } = req.body;
+        const { status, progress } = req.body || {};
 
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
@@ -230,10 +282,7 @@ export const updateMyTaskProgress = async (req, res, next) => {
             });
         }
 
-        const task = await Task.findOne({
-            _id: id,
-            assignedTo: req.user._id,
-        });
+        const task = await findEmployeeTask(id, req.user._id);
 
         if (!task) {
             return res.status(404).json({
@@ -265,7 +314,10 @@ export const updateMyTaskProgress = async (req, res, next) => {
 
         if (
             status !== undefined &&
-            !allowedStatuses.includes(status)
+            (
+                typeof status !== "string" ||
+                !allowedStatuses.includes(status)
+            )
         ) {
             return res.status(400).json({
                 success: false,
@@ -279,6 +331,8 @@ export const updateMyTaskProgress = async (req, res, next) => {
             newProgress = Number(progress);
 
             if (
+                progress === null ||
+                progress === "" ||
                 !Number.isFinite(newProgress) ||
                 newProgress < 0 ||
                 newProgress > 100
@@ -290,7 +344,7 @@ export const updateMyTaskProgress = async (req, res, next) => {
             }
         }
 
-        const newStatus = status || task.status;
+        const newStatus = status ?? task.status;
 
         if (newStatus === "completed") {
             if (progress !== undefined && newProgress !== 100) {
@@ -311,32 +365,56 @@ export const updateMyTaskProgress = async (req, res, next) => {
         const previousStatus = task.status;
         const previousProgress = task.progress;
 
-        task.status = newStatus;
-        task.progress = newProgress;
+        // Update only if the task still has the values we just checked
+        const updatedTask = await Task.findOneAndUpdate(
+            {
+                _id: task._id,
+                assignedTo: req.user._id,
+                acceptanceStatus: "accepted",
+                status: previousStatus,
+                progress: previousProgress,
+            },
+            {
+                $set: {
+                    status: newStatus,
+                    progress: newProgress,
+                },
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
 
-        await task.save();
+        if (!updatedTask) {
+            return res.status(409).json({
+                success: false,
+                message:
+                    "This task was updated by another request. Please refresh and try again.",
+            });
+        }
 
-        // Record activity when status or progress changes
+        // Record activity when something changes
         if (
-            previousStatus !== task.status ||
-            previousProgress !== task.progress
+            previousStatus !== updatedTask.status ||
+            previousProgress !== updatedTask.progress
         ) {
             try {
                 await createActivity({
                     user: req.user._id,
                     action:
-                        task.status === "completed"
+                        updatedTask.status === "completed"
                             ? "task-completed"
                             : "task-updated",
-                    description: `${req.user.name} updated "${task.title}" to ${task.status} (${task.progress}%)`,
+                    description: `${req.user.name} updated "${updatedTask.title}" to ${updatedTask.status} (${updatedTask.progress}%)`,
                     entityType: "Task",
-                    entityId: task._id,
+                    entityId: updatedTask._id,
                     ipAddress: req.ip,
                     metadata: {
                         previousStatus,
-                        newStatus: task.status,
+                        newStatus: updatedTask.status,
                         previousProgress,
-                        newProgress: task.progress,
+                        newProgress: updatedTask.progress,
                     },
                 });
             } catch (activityError) {
@@ -347,18 +425,18 @@ export const updateMyTaskProgress = async (req, res, next) => {
             }
         }
 
-        // Notify Admin when the task status changes
-        if (previousStatus !== task.status) {
+        // Notify Admin when task status changes
+        if (previousStatus !== updatedTask.status) {
             try {
                 await createNotification({
-                    recipient: task.assignedBy,
+                    recipient: updatedTask.assignedBy,
                     sender: req.user._id,
                     type: "task-updated",
                     title: "Employee Updated Task",
-                    message: `${req.user.name} changed "${task.title}" status to ${task.status}.`,
-                    relatedTask: task._id,
-                    relatedProject: task.project,
-                    link: `/admin/tasks/${task._id}`,
+                    message: `${req.user.name} changed "${updatedTask.title}" status to ${updatedTask.status}.`,
+                    relatedTask: updatedTask._id,
+                    relatedProject: updatedTask.project,
+                    link: `/admin/tasks/${updatedTask._id}`,
                 });
             } catch (notificationError) {
                 console.error(
@@ -371,7 +449,7 @@ export const updateMyTaskProgress = async (req, res, next) => {
         return res.status(200).json({
             success: true,
             message: "Task progress updated successfully",
-            task,
+            task: updatedTask,
         });
     } catch (error) {
         next(error);

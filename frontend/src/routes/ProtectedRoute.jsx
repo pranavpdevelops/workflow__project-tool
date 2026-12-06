@@ -5,6 +5,7 @@ import { useAuth } from "../context/Authcontext";
 function ProtectedRoute({ allowedRoles }) {
     const { user, loading } = useAuth();
 
+    // Wait until authentication is checked
     if (loading) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-[#F5F7FB]">
@@ -19,13 +20,23 @@ function ProtectedRoute({ allowedRoles }) {
         );
     }
 
+    // Redirect unauthenticated users
     if (!user) {
         return <Navigate to="/login" replace />;
     }
 
-    const role = String(user.role || "").toLowerCase();
+    // Normalize roles
+    const userRole = String(user.role || "").toLowerCase();
 
-    if (allowedRoles && !allowedRoles.includes(role)) {
+    const permittedRoles = allowedRoles?.map((role) =>
+        String(role).toLowerCase()
+    );
+
+    // Check role permission
+    if (
+        permittedRoles &&
+        !permittedRoles.includes(userRole)
+    ) {
         return <Navigate to="/" replace />;
     }
 

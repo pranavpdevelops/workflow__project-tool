@@ -12,22 +12,30 @@ import {
     FolderKanban,
     Bug,
     Info,
+    UserRoundCheck,
 } from "lucide-react";
 
 import api from "../../services/api";
 import { useAuth } from "../../context/Authcontext";
 import "./NotificationBell.css";
 
-// Notification icon
+// ========================================
+// NOTIFICATION ICON
+// ========================================
+
 function getNotificationIcon(type) {
     if (type?.includes("task")) return ClipboardList;
     if (type?.includes("project")) return FolderKanban;
     if (type?.includes("bug")) return Bug;
+    if (type === "employee-login") return UserRoundCheck;
 
     return Info;
 }
 
-// Format notification date
+// ========================================
+// FORMAT NOTIFICATION DATE
+// ========================================
+
 function formatNotificationDate(date) {
     if (!date) return "";
 
@@ -43,7 +51,10 @@ function formatNotificationDate(date) {
     });
 }
 
-// Socket URL
+// ========================================
+// SOCKET URL
+// ========================================
+
 function getSocketUrl() {
     const apiUrl =
         import.meta.env.VITE_API_URL ||
@@ -52,28 +63,26 @@ function getSocketUrl() {
     return apiUrl.replace(/\/api\/?$/, "");
 }
 
-// Get correct destination based on role and notification type
+// ========================================
+// NOTIFICATION DESTINATION
+// ========================================
+
 function getNotificationDestination(notification, user) {
     const role = user?.role?.toLowerCase();
     const type = notification.type?.toLowerCase() || "";
     const originalLink = notification.link?.toLowerCase() || "";
 
-    // Task notifications
-    if (type.includes("task")) {
-        if (role === "admin") {
-            return "/admin/tasks";
-        }
-
-        if (role === "employee") {
-            return "/employee/tasks";
-        }
+    if (type === "employee-login" && role === "admin") {
+        return "/admin/activity-logs";
     }
 
-    // Bug notifications
+    if (type.includes("task")) {
+        if (role === "admin") return "/admin/tasks";
+        if (role === "employee") return "/employee/tasks";
+    }
+
     if (type.includes("bug")) {
-        if (role === "admin") {
-            return "/admin/bugs";
-        }
+        if (role === "admin") return "/admin/bugs";
 
         if (role === "employee") {
             if (
@@ -87,24 +96,21 @@ function getNotificationDestination(notification, user) {
         }
     }
 
-    // Project notifications
     if (type.includes("project")) {
-        if (role === "admin") {
-            return "/admin/projects";
-        }
-
-        if (role === "employee") {
-            return "/employee";
-        }
+        if (role === "admin") return "/admin/projects";
+        if (role === "employee") return "/employee";
     }
 
-    // Other notification types
     if (notification.link) {
         return notification.link;
     }
 
     return null;
 }
+
+// ========================================
+// NOTIFICATION BELL COMPONENT
+// ========================================
 
 function NotificationBell() {
     const navigate = useNavigate();
@@ -118,35 +124,88 @@ function NotificationBell() {
     const previousBodyOverflow = useRef("");
     const previousHtmlOverflow = useRef("");
 
-    // Fetch notifications
+    const notificationsRequestRef = useRef(null);
+    const unreadCountRequestRef = useRef(null);
+
+    const seenNotificationIds = useRef(new Set());
+
+    // ========================================
+    // FETCH NOTIFICATIONS
+    // ========================================
+
     const fetchNotifications = useCallback(async () => {
-        try {
-            const response = await api.get("/notifications");
-            const data = response.data;
-
-            setNotifications(data.notifications || []);
-            setUnreadCount(data.unreadCount || 0);
-            setError("");
-        } catch (err) {
-            console.error("Notification fetch error:", err);
-            setError("Unable to load notifications.");
+        if (notificationsRequestRef.current) {
+            return notificationsRequestRef.current;
         }
+
+        notificationsRequestRef.current = (async () => {
+            try {
+                const response = await api.get("/notifications");
+
+                const data = response.data;
+                const fetchedNotifications = data.notifications || [];
+
+                seenNotificationIds.current = new Set(
+                    fetchedNotifications.map((item) => item._id)
+                );
+
+                setNotifications(fetchedNotifications);
+                setUnreadCount(data.unreadCount || 0);
+                setError("");
+
+            } catch (err) {
+                console.error("Notification fetch error:", err);
+
+                if (err.response?.status === 429) {
+                    setError("Too many requests. Please try again shortly.");
+                } else {
+                    setError("Unable to load notifications.");
+                }
+
+            } finally {
+                notificationsRequestRef.current = null;
+            }
+        })();
+
+        return notificationsRequestRef.current;
     }, []);
 
-    // Fetch unread count
+    // ========================================
+    // FETCH UNREAD COUNT
+    // ========================================
+
     const fetchUnreadCount = useCallback(async () => {
-        try {
-            const response = await api.get(
-                "/notifications/unread-count"
-            );
-
-            setUnreadCount(response.data.unreadCount || 0);
-        } catch (err) {
-            console.error("Unread count error:", err);
+        if (unreadCountRequestRef.current) {
+            return unreadCountRequestRef.current;
         }
+
+        unreadCountRequestRef.current = (async () => {
+            try {
+                const response = await api.get(
+                    "/notifications/unread-count"
+                );
+
+                setUnreadCount(response.data.unreadCount || 0);
+
+            } catch (err) {
+                if (err.response?.status === 429) {
+                    console.warn("Notification API rate limit reached.");
+                } else {
+                    console.error("Unread count error:", err);
+                }
+
+            } finally {
+                unreadCountRequestRef.current = null;
+            }
+        })();
+
+        return unreadCountRequestRef.current;
     }, []);
 
-    // Lock background scrolling when dropdown opens
+    // ========================================
+    // LOCK BACKGROUND SCROLLING
+    // ========================================
+
     useEffect(() => {
         if (!isOpen) return;
 
@@ -168,64 +227,104 @@ function NotificationBell() {
         };
     }, [isOpen]);
 
-    // Initial notification loading
+    // ========================================
+    // INITIAL NOTIFICATION LOADING
+    // ========================================
+
     useEffect(() => {
         fetchNotifications();
     }, [fetchNotifications]);
 
-    // Socket.IO real-time notifications
+    // ========================================
+    // SOCKET.IO REAL-TIME NOTIFICATIONS
+    // ========================================
+
     useEffect(() => {
         const token = localStorage.getItem("workflow_token");
 
-        if (!token) return;
+        if (!token) {
+            console.warn(
+                "Notification socket not started: No authentication token."
+            );
+            return;
+        }
 
-        const socket = io(getSocketUrl(), {
+        const socketUrl = getSocketUrl();
+
+        console.log("Connecting notification socket:", socketUrl);
+
+        const socket = io(socketUrl, {
             auth: {
                 token,
             },
-            transports: ["websocket", "polling"],
+
+            // Try HTTP polling first, then upgrade to WebSocket.
+            transports: ["polling", "websocket"],
+            upgrade: true,
+
             reconnection: true,
             reconnectionAttempts: 10,
             reconnectionDelay: 1000,
+            reconnectionDelayMax: 5000,
+            timeout: 20000,
         });
 
+        // Successful connection
         socket.on("connect", () => {
             console.log(
                 "Notification socket connected:",
                 socket.id
             );
+
+            console.log(
+                "Socket transport:",
+                socket.io.engine.transport.name
+            );
         });
 
-        socket.on("new_notification", (notification) => {
+        // Transport upgrade
+        socket.io.engine?.on("upgrade", (transport) => {
             console.log(
-                "New notification received:",
-                notification
+                "Socket transport upgraded:",
+                transport.name
             );
+        });
 
-            setNotifications((previous) => {
-                const alreadyExists = previous.some(
-                    (item) => item._id === notification._id
-                );
+        // Receive new notification
+        socket.on("new_notification", (notification) => {
+            if (!notification?._id) return;
 
-                if (alreadyExists) return previous;
+            if (
+                seenNotificationIds.current.has(notification._id)
+            ) {
+                return;
+            }
 
-                return [notification, ...previous].slice(0, 100);
-            });
+            seenNotificationIds.current.add(notification._id);
+
+            setNotifications((previous) => [
+                notification,
+                ...previous,
+            ].slice(0, 100));
 
             if (!notification.isRead) {
                 setUnreadCount((previous) => previous + 1);
             }
-
-            fetchNotifications();
         });
 
+        // Connection errors
         socket.on("connect_error", (err) => {
             console.error(
                 "Notification socket connection error:",
-                err.message
+                {
+                    message: err.message,
+                    description: err.description,
+                    context: err.context,
+                }
             );
         });
 
+        // Disconnection
         socket.on("disconnect", (reason) => {
             console.log(
                 "Notification socket disconnected:",
@@ -233,13 +332,17 @@ function NotificationBell() {
             );
         });
 
+        // Cleanup
         return () => {
             socket.removeAllListeners();
             socket.disconnect();
         };
-    }, [fetchNotifications]);
+    }, []);
 
-    // Fallback refresh every 60 seconds
+    // ========================================
+    // FALLBACK REFRESH EVERY 60 SECONDS
+    // ========================================
+
     useEffect(() => {
         const interval = setInterval(() => {
             fetchUnreadCount();
@@ -252,7 +355,10 @@ function NotificationBell() {
         return () => clearInterval(interval);
     }, [fetchNotifications, fetchUnreadCount, isOpen]);
 
-    // Toggle notification dropdown
+    // ========================================
+    // TOGGLE NOTIFICATION DROPDOWN
+    // ========================================
+
     const toggleDropdown = () => {
         const nextState = !isOpen;
 
@@ -263,7 +369,10 @@ function NotificationBell() {
         }
     };
 
-    // Mark one notification as read
+    // ========================================
+    // MARK ONE NOTIFICATION AS READ
+    // ========================================
+
     const handleMarkAsRead = async (notification) => {
         if (notification.isRead) return true;
 
@@ -285,11 +394,9 @@ function NotificationBell() {
             );
 
             return true;
+
         } catch (err) {
-            console.error(
-                "Mark notification read error:",
-                err
-            );
+            console.error("Mark notification read error:", err);
 
             setError("Unable to update notification.");
 
@@ -297,7 +404,10 @@ function NotificationBell() {
         }
     };
 
-    // Mark all notifications as read
+    // ========================================
+    // MARK ALL NOTIFICATIONS AS READ
+    // ========================================
+
     const handleMarkAllAsRead = async () => {
         try {
             await api.patch("/notifications/read-all");
@@ -311,13 +421,18 @@ function NotificationBell() {
 
             setUnreadCount(0);
             setError("");
+
         } catch (err) {
             console.error("Mark all read error:", err);
+
             setError("Unable to update notifications.");
         }
     };
 
-    // Delete notification
+    // ========================================
+    // DELETE NOTIFICATION
+    // ========================================
+
     const handleDelete = async (id) => {
         try {
             await api.delete(`/notifications/${id}`);
@@ -330,6 +445,8 @@ function NotificationBell() {
                 previous.filter((item) => item._id !== id)
             );
 
+            seenNotificationIds.current.delete(id);
+
             if (deletedNotification && !deletedNotification.isRead) {
                 setUnreadCount((previous) =>
                     Math.max(0, previous - 1)
@@ -337,13 +454,18 @@ function NotificationBell() {
             }
 
             setError("");
+
         } catch (err) {
             console.error("Delete notification error:", err);
+
             setError("Unable to delete notification.");
         }
     };
 
-    // Open notification
+    // ========================================
+    // OPEN NOTIFICATION
+    // ========================================
+
     const handleNotificationClick = async (notification) => {
         await handleMarkAsRead(notification);
 
@@ -358,6 +480,10 @@ function NotificationBell() {
             navigate(destination);
         }
     };
+
+    // ========================================
+    // UI
+    // ========================================
 
     return (
         <div className="notification-wrapper">
@@ -416,7 +542,7 @@ function NotificationBell() {
                         </button>
                     )}
 
-                    {/* Scrollable Notification List */}
+                    {/* Notification List */}
                     <div
                         className="notification-list"
                         data-lenis-prevent

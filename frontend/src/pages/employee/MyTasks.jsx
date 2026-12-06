@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import api from "../../services/api";
+import Alert from "../../components/common/Alert";
 import "./EmployeeTasks.css";
 
 const ALLOWED_STATUSES = [
@@ -73,6 +74,19 @@ function MyTasks() {
 
     const [progressValues, setProgressValues] = useState({});
 
+    // Center popup alert
+    const [alertConfig, setAlertConfig] = useState(null);
+
+    const closeAlert = () => setAlertConfig(null);
+
+    const showAlert = (type, title, message) => {
+        setAlertConfig({
+            type,
+            title,
+            message,
+        });
+    };
+
     const fetchTasks = async () => {
         try {
             setError("");
@@ -110,15 +124,6 @@ function MyTasks() {
         fetchTasks();
     }, []);
 
-    const showSuccess = (message) => {
-        setSuccess(message);
-        setError("");
-
-        window.setTimeout(() => {
-            setSuccess("");
-        }, 3500);
-    };
-
     const handleAccept = async (taskId) => {
         try {
             setActionLoading(taskId);
@@ -129,14 +134,18 @@ function MyTasks() {
                 `/employee/tasks/${taskId}/accept`
             );
 
-            showSuccess(
+            await fetchTasks();
+
+            showAlert(
+                "success",
+                "Task Accepted",
                 response.data?.message ||
                 "Task accepted successfully."
             );
-
-            await fetchTasks();
         } catch (err) {
-            setError(
+            showAlert(
+                "error",
+                "Unable to Accept Task",
                 err.response?.data?.message ||
                 "Unable to accept this task."
             );
@@ -147,7 +156,9 @@ function MyTasks() {
 
     const handleReject = async (taskId) => {
         if (!rejectionReason.trim()) {
-            setError(
+            showAlert(
+                "warning",
+                "Reason Required",
                 "Please enter a reason for rejecting this task."
             );
             return;
@@ -168,14 +179,18 @@ function MyTasks() {
             setRejectTaskId(null);
             setRejectionReason("");
 
-            showSuccess(
+            await fetchTasks();
+
+            showAlert(
+                "success",
+                "Task Rejected",
                 response.data?.message ||
                 "Task rejected successfully."
             );
-
-            await fetchTasks();
         } catch (err) {
-            setError(
+            showAlert(
+                "error",
+                "Rejection Failed",
                 err.response?.data?.message ||
                 "Unable to reject this task."
             );
@@ -207,7 +222,11 @@ function MyTasks() {
             progress < 0 ||
             progress > 100
         ) {
-            setError("Progress must be between 0 and 100.");
+            showAlert(
+                "warning",
+                "Invalid Progress",
+                "Progress must be between 0 and 100."
+            );
             return;
         }
 
@@ -239,19 +258,23 @@ function MyTasks() {
                 }
             );
 
-            showSuccess(
+            await fetchTasks();
+
+            showAlert(
+                "success",
+                "Progress Updated",
                 response.data?.message ||
                 "Task progress updated successfully."
             );
-
-            await fetchTasks();
         } catch (err) {
             console.error(
                 "Task progress update error:",
                 err.response?.data || err
             );
 
-            setError(
+            showAlert(
+                "error",
+                "Update Failed",
                 err.response?.data?.message ||
                 "Unable to update task progress."
             );
@@ -296,6 +319,16 @@ function MyTasks() {
 
     return (
         <div className="employee-tasks-page">
+
+            {/* Center Alert Popup */}
+            <Alert
+                show={Boolean(alertConfig)}
+                type={alertConfig?.type}
+                title={alertConfig?.title}
+                message={alertConfig?.message}
+                onClose={closeAlert}
+            />
+
             <div className="employee-tasks-header">
                 <div>
                     <span className="employee-tasks-eyebrow">

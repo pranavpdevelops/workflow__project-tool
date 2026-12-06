@@ -13,9 +13,11 @@ import {
     AlertCircle,
     CheckCircle2,
     UserX,
+    Send,
 } from "lucide-react";
 
 import api from "../../services/api";
+import Alert from "../../components/common/Alert";
 import "./Employees.css";
 
 function extractEmployees(response) {
@@ -35,7 +37,6 @@ function extractEmployees(response) {
 const emptyForm = {
     name: "",
     email: "",
-    password: "",
     department: "",
     designation: "",
 };
@@ -46,12 +47,22 @@ function Employees() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [actionLoading, setActionLoading] = useState("");
+    const [resendLoading, setResendLoading] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
     const [modalOpen, setModalOpen] = useState(false);
     const [editingEmployee, setEditingEmployee] = useState(null);
     const [form, setForm] = useState(emptyForm);
+
+    // Center popup alert state
+    const [alertConfig, setAlertConfig] = useState(null);
+
+    const closeAlert = () => setAlertConfig(null);
+
+    const showAlert = (config) => {
+        setAlertConfig(config);
+    };
 
     // Fetch employees
     const fetchEmployees = useCallback(async () => {
@@ -74,10 +85,6 @@ function Employees() {
     useEffect(() => {
         fetchEmployees();
     }, [fetchEmployees]);
-
-    // Keep the page behind the modal scrollable.
-    // The modal form has its own scroll area, so it can scroll independently.
-    // Do not set body/html overflow to hidden here.
 
     // Close modal with Escape key
     useEffect(() => {
@@ -142,7 +149,6 @@ function Employees() {
         setForm({
             name: employee.name || "",
             email: employee.email || "",
-            password: "",
             department: employee.department || "",
             designation: employee.designation || "",
         });
@@ -184,16 +190,6 @@ function Employees() {
             return;
         }
 
-        if (!editingEmployee && !form.password.trim()) {
-            setError("Please enter a password.");
-            return;
-        }
-
-        if (!editingEmployee && form.password.length < 8) {
-            setError("Password must contain at least 8 characters.");
-            return;
-        }
-
         const payload = {
             name: form.name.trim(),
             department: form.department.trim(),
@@ -211,13 +207,20 @@ function Employees() {
 
                 setSuccess("Employee updated successfully.");
             } else {
-                await api.post("/employees", {
+                const response = await api.post("/employees", {
                     ...payload,
                     email: form.email.trim(),
-                    password: form.password,
                 });
 
-                setSuccess("Employee created successfully.");
+                if (response.data?.emailSent === true) {
+                    setSuccess(
+                        "Employee created successfully. Password setup email sent."
+                    );
+                } else {
+                    setSuccess(
+                        "Employee created, but the password setup email could not be sent. You can resend it from the employee list."
+                    );
+                }
             }
 
             setModalOpen(false);
@@ -235,19 +238,15 @@ function Employees() {
         }
     };
 
-    // Activate or deactivate employee
-    const handleToggleStatus = async (employee) => {
-        const employeeName = employee.name || "this employee";
+    // Execute activate/deactivate after confirmation
+    const performToggleStatus = async (employee) => {
+        closeAlert();
+
+        const employeeName = employee.name || "This employee";
         const currentlyActive = employee.isActive !== false;
 
         const action = currentlyActive ? "deactivate" : "activate";
         const pastAction = currentlyActive ? "deactivated" : "activated";
-
-        const confirmed = window.confirm(
-            `Are you sure you want to ${action} ${employeeName}?`
-        );
-
-        if (!confirmed) return;
 
         setError("");
         setSuccess("");
@@ -260,23 +259,111 @@ function Employees() {
 
             await api.patch(endpoint);
 
-            setSuccess(
-                `${employeeName} has been ${pastAction} successfully.`
-            );
-
             await fetchEmployees();
+
+            showAlert({
+                type: "success",
+                title: "Status Updated",
+                message: `${employeeName} has been ${pastAction} successfully.`,
+            });
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                `Unable to ${action} employee.`
-            );
+            showAlert({
+                type: "error",
+                title: "Action Failed",
+                message:
+                    err.response?.data?.message ||
+                    `Unable to ${action} employee.`,
+            });
         } finally {
             setActionLoading("");
         }
     };
 
+    // Activate or deactivate employee
+    const handleToggleStatus = (employee) => {
+        const employeeName = employee.name || "this employee";
+        const currentlyActive = employee.isActive !== false;
+
+        const action = currentlyActive ? "Deactivate" : "Activate";
+
+        showAlert({
+            type: "warning",
+            title: `${action} Employee?`,
+            message: currentlyActive
+                ? `Are you sure you want to deactivate ${employeeName}? This employee will lose access to their workspace.`
+                : `Are you sure you want to activate ${employeeName}?`,
+            confirmText: action,
+            cancelText: "Cancel",
+            onConfirm: () => performToggleStatus(employee),
+        });
+    };
+
+    // Execute password setup email resend
+    const performResendSetupEmail = async (employee) => {
+        closeAlert();
+
+        setError("");
+        setSuccess("");
+        setResendLoading(employee._id);
+
+        try {
+            const response = await api.post(
+                `/employees/${employee._id}/resend-setup-email`
+            );
+
+            showAlert({
+                type: "success",
+                title: "Email Sent",
+                message:
+                    response.data?.message ||
+                    `Password setup email sent successfully to ${employee.email}.`,
+            });
+
+            await fetchEmployees();
+        } catch (err) {
+            showAlert({
+                type: "error",
+                title: "Email Failed",
+                message:
+                    err.response?.data?.message ||
+                    "Unable to resend password setup email.",
+            });
+        } finally {
+            setResendLoading("");
+        }
+    };
+
+    // Resend employee password setup email
+    const handleResendSetupEmail = (employee) => {
+        showAlert({
+            type: "warning",
+            title: "Resend Setup Email?",
+            message: `Do you want to resend the password setup email to ${employee.email}?`,
+            confirmText: "Resend Email",
+            cancelText: "Cancel",
+            onConfirm: () => performResendSetupEmail(employee),
+        });
+    };
+
     return (
         <div className="em-page">
+
+            {/* Center Alert Popup */}
+            <Alert
+                show={Boolean(alertConfig)}
+                type={alertConfig?.type}
+                title={alertConfig?.title}
+                message={alertConfig?.message}
+                confirmText={alertConfig?.confirmText}
+                cancelText={alertConfig?.cancelText}
+                onClose={closeAlert}
+                onCancel={
+                    alertConfig?.onConfirm
+                        ? closeAlert
+                        : undefined
+                }
+                onConfirm={alertConfig?.onConfirm}
+            />
 
             {/* Page heading */}
             <section className="em-heading">
@@ -399,9 +486,7 @@ function Employees() {
                         >
                             <RefreshCw
                                 size={17}
-                                className={
-                                    loading ? "em-rotating" : ""
-                                }
+                                className={loading ? "em-rotating" : ""}
                             />
                         </button>
 
@@ -539,7 +624,6 @@ function Employees() {
                                             <td>
                                                 <div className="em-actions">
 
-                                                    {/* Edit button */}
                                                     <button
                                                         onClick={() =>
                                                             openEditModal(employee)
@@ -550,14 +634,12 @@ function Employees() {
                                                         <Pencil size={16} />
                                                     </button>
 
-                                                    {/* Activate / Deactivate */}
                                                     <button
                                                         onClick={() =>
                                                             handleToggleStatus(employee)
                                                         }
                                                         disabled={
-                                                            actionLoading ===
-                                                            employee._id
+                                                            actionLoading === employee._id
                                                         }
                                                         title={
                                                             active
@@ -575,6 +657,30 @@ function Employees() {
                                                             <CheckCircle2 size={16} />
                                                         )}
                                                     </button>
+
+                                                    {/* Resend setup email for every active employee */}
+                                                    {active && (
+                                                        <button
+                                                            className="resend"
+                                                            onClick={() =>
+                                                                handleResendSetupEmail(employee)
+                                                            }
+                                                            disabled={
+                                                                resendLoading === employee._id
+                                                            }
+                                                            title="Resend password setup email"
+                                                            aria-label={`Resend setup email to ${name}`}
+                                                        >
+                                                            {resendLoading === employee._id ? (
+                                                                <RefreshCw
+                                                                    size={16}
+                                                                    className="em-rotating"
+                                                                />
+                                                            ) : (
+                                                                <Send size={16} />
+                                                            )}
+                                                        </button>
+                                                    )}
 
                                                 </div>
                                             </td>
@@ -620,7 +726,7 @@ function Employees() {
                                 <p>
                                     {editingEmployee
                                         ? "Update employee information."
-                                        : "Create an employee account for your workspace."}
+                                        : "Create an employee account. A secure password setup link will be sent to their email."}
                                 </p>
                             </div>
 
@@ -641,7 +747,6 @@ function Employees() {
                             onSubmit={handleSubmit}
                         >
 
-                            {/* Scrollable Form Content */}
                             <div
                                 className="em-modal-form-scroll"
                                 data-lenis-prevent
@@ -692,22 +797,6 @@ function Employees() {
                                             />
                                         </div>
                                     </label>
-
-                                    {!editingEmployee && (
-                                        <label className="em-field em-field-full">
-                                            Temporary Password *
-
-                                            <input
-                                                type="password"
-                                                name="password"
-                                                value={form.password}
-                                                onChange={handleChange}
-                                                placeholder="Minimum 8 characters"
-                                                required
-                                                minLength={8}
-                                            />
-                                        </label>
-                                    )}
 
                                     <label className="em-field">
                                         Department

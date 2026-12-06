@@ -11,13 +11,12 @@
   font-family: "Geist Variable", Inter, ui-sans-serif, system-ui,
     -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  color: #172033;
-  background: #f5f7fb;
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  color-scheme: light;
 
   --wf-primary: #2563eb;
   --wf-primary-dark: #1d4ed8;
@@ -35,19 +34,67 @@
 
   --wf-sidebar: #102a43;
   --wf-sidebar-light: #163b5c;
-  --wf-background: #f5f7fb;
+
+  --wf-background: #f1f5f9;
   --wf-surface: #ffffff;
-  --wf-border: #e8edf5;
+  --wf-border: #e2e8f0;
 
   --wf-text: #172033;
   --wf-muted: #8491a5;
 
+  --wf-input-bg: #ffffff;
+  --wf-hover: #f1f5f9;
+
   --wf-shadow-sm: 0 2px 8px rgb(15 23 42 / 4%);
   --wf-shadow-md: 0 8px 24px rgb(15 23 42 / 7%);
   --wf-shadow-lg: 0 16px 40px rgb(15 23 42 / 10%);
+
+  color: var(--wf-text);
+  background: var(--wf-background);
 }
 
-/* RESET */
+/* ========================================
+   DARK THEME
+======================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --wf-primary: #60a5fa;
+  --wf-primary-dark: #3b82f6;
+  --wf-primary-light: #172554;
+
+  --wf-blue: #60a5fa;
+  --wf-sky: #38bdf8;
+  --wf-teal: #2dd4bf;
+  --wf-cyan: #22d3ee;
+
+  --wf-success: #34d399;
+  --wf-warning: #fbbf24;
+  --wf-danger: #f87171;
+  --wf-purple: #a78bfa;
+
+  --wf-sidebar: #020617;
+  --wf-sidebar-light: #0f172a;
+
+  --wf-background: #0f172a;
+  --wf-surface: #1e293b;
+  --wf-border: #334155;
+
+  --wf-text: #f1f5f9;
+  --wf-muted: #94a3b8;
+
+  --wf-input-bg: #0f172a;
+  --wf-hover: #334155;
+
+  --wf-shadow-sm: 0 2px 8px rgb(0 0 0 / 15%);
+  --wf-shadow-md: 0 8px 24px rgb(0 0 0 / 20%);
+  --wf-shadow-lg: 0 16px 40px rgb(0 0 0 / 25%);
+}
+
+/* ========================================
+   RESET
+======================================== */
 
 *,
 *::before,
@@ -60,6 +107,7 @@ html {
   min-width: 320px;
   min-height: 100%;
   scroll-behavior: auto;
+  background: var(--wf-background);
 }
 
 body {
@@ -69,7 +117,9 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  color: var(--wf-text);
   background: var(--wf-background);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 button,
@@ -102,7 +152,9 @@ a {
   color: #1e40af;
 }
 
-/* SCROLLBAR */
+/* ========================================
+   SCROLLBAR
+======================================== */
 
 .wf-scrollbar {
   scrollbar-width: thin;
@@ -119,7 +171,17 @@ a {
   border-radius: 20px;
 }
 
-/* ANIMATIONS */
+:root[data-theme="dark"] .wf-scrollbar {
+  scrollbar-color: #475569 transparent;
+}
+
+:root[data-theme="dark"] .wf-scrollbar::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+/* ========================================
+   ANIMATIONS
+======================================== */
 
 @keyframes wf-fade-up {
   from {
@@ -209,37 +271,43 @@ a {
   animation: wf-pulse 2s ease-in-out infinite;
 }
 
-/* CARDS */
+/* ========================================
+   CARDS
+======================================== */
 
 .wf-card {
   min-width: 0;
   border: 1px solid var(--wf-border);
   border-radius: 18px;
   background: var(--wf-surface);
+  color: var(--wf-text);
   box-shadow: var(--wf-shadow-sm);
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    background-color 0.25s ease;
 }
 
 .wf-card-hover:hover {
   transform: translateY(-4px);
   box-shadow: var(--wf-shadow-md);
-  border-color: #bfdbfe;
+  border-color: var(--wf-primary);
 }
 
-/* INPUTS */
+/* ========================================
+   INPUTS
+======================================== */
 
 .wf-input {
   width: 100%;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--wf-border);
   border-radius: 12px;
-  background: white;
+  background: var(--wf-input-bg);
   padding: 12px 14px;
   color: var(--wf-text);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
 }
 
 .wf-input:focus {
@@ -248,10 +316,38 @@ a {
 }
 
 .wf-input::placeholder {
-  color: #a1aab9;
+  color: var(--wf-muted);
 }
 
-/* GRADIENTS */
+/* ========================================
+   FORM INPUTS
+======================================== */
+
+.form-input {
+  width: 100%;
+  border: 1px solid var(--wf-border);
+  border-radius: 12px;
+  background: var(--wf-input-bg);
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--wf-text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-input:focus {
+  border-color: var(--wf-primary);
+  background: var(--wf-input-bg);
+  box-shadow: 0 0 0 4px rgb(59 130 246 / 12%);
+}
+
+.form-input::placeholder {
+  color: var(--wf-muted);
+}
+
+/* ========================================
+   GRADIENTS
+======================================== */
 
 .wf-gradient {
   background: linear-gradient(120deg, #2563eb, #0ea5e9, #14b8a6);
@@ -264,7 +360,24 @@ a {
   color: transparent;
 }
 
-/* ACCESSIBILITY */
+/* ========================================
+   THEME TRANSITIONS
+======================================== */
+
+.wf-card,
+.wf-input,
+.form-input,
+body {
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -276,26 +389,4 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.form-input {
-  width: 100%;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
-  padding: 12px 14px;
-  font-size: 14px;
-  color: #1e293b;
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.form-input:focus {
-  border-color: #3b82f6;
-  background: #ffffff;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-}
-
-.form-input::placeholder {
-  color: #94a3b8;
 }

@@ -1171,3 +1171,302 @@
         gap: 7px;
     }
 }
+
+/* =========================================
+   WORKFLOW - PROJECT MANAGEMENT DARK MODE
+========================================= */
+
+:root[data-theme="dark"] .projects-page {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-page-header h1,
+:root[data-theme="dark"] .projects-stat-card h2,
+:root[data-theme="dark"] .projects-content-header h2,
+:root[data-theme="dark"] .project-card-title-row h3,
+:root[data-theme="dark"] .project-team-heading strong,
+:root[data-theme="dark"] .project-dates strong,
+:root[data-theme="dark"] .project-manager strong,
+:root[data-theme="dark"] .projects-empty h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-page-header p,
+:root[data-theme="dark"] .projects-stat-card span,
+:root[data-theme="dark"] .projects-content-header p,
+:root[data-theme="dark"] .project-description,
+:root[data-theme="dark"] .project-progress-heading span,
+:root[data-theme="dark"] .project-dates span,
+:root[data-theme="dark"] .project-manager span,
+:root[data-theme="dark"] .project-team-heading span,
+:root[data-theme="dark"] .project-more-members,
+:root[data-theme="dark"] .projects-loading,
+:root[data-theme="dark"] .projects-empty p,
+:root[data-theme="dark"] .projects-footer {
+    color: var(--wf-muted);
+}
+
+/* Main cards and panels */
+
+:root[data-theme="dark"] .projects-stat-card,
+:root[data-theme="dark"] .projects-content-card,
+:root[data-theme="dark"] .project-card,
+:root[data-theme="dark"] .projects-empty {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 20px #00000020;
+}
+
+:root[data-theme="dark"] .project-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 13px 28px #00000035;
+}
+
+:root[data-theme="dark"] .projects-content-header,
+:root[data-theme="dark"] .project-team,
+:root[data-theme="dark"] .projects-footer {
+    border-color: var(--wf-border);
+}
+
+/* Statistic icons */
+
+:root[data-theme="dark"] .projects-stat-blue .projects-stat-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .projects-stat-green .projects-stat-icon {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .projects-stat-purple .projects-stat-icon {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .projects-stat-orange .projects-stat-icon {
+    background: #713f12;
+    color: #fdba74;
+}
+
+/* Search and filters */
+
+:root[data-theme="dark"] .projects-search,
+:root[data-theme="dark"] .projects-filter {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .projects-search:focus-within {
+    background: var(--wf-input-bg);
+    border-color: #3b82f6;
+}
+
+:root[data-theme="dark"] .projects-refresh {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-refresh:hover {
+    background: var(--wf-hover);
+    border-color: #3b82f6;
+    color: #93c5fd;
+}
+
+/* Project cards */
+
+:root[data-theme="dark"] .project-card-icon {
+    background: linear-gradient(135deg, #1e3a5f, #164e63);
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .project-card-actions button {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .project-card-actions button:hover {
+    background: #27466e;
+}
+
+:root[data-theme="dark"] .project-card-actions .project-delete-action {
+    background: #451f27;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .project-card-actions .project-delete-action:hover {
+    background: #7f1d1d;
+}
+
+/* Status and priority badges */
+
+:root[data-theme="dark"] .project-status-active,
+:root[data-theme="dark"] .project-priority-low {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .project-status-completed {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .project-status-on-hold,
+:root[data-theme="dark"] .project-priority-medium {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .project-status-planning {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .project-status-cancelled,
+:root[data-theme="dark"] .project-priority-high,
+:root[data-theme="dark"] .project-priority-critical {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Progress */
+
+:root[data-theme="dark"] .project-progress-track {
+    background: #334155;
+}
+
+/* Team members */
+
+:root[data-theme="dark"] .project-member-avatar {
+    background: #1e3a5f;
+    color: #93c5fd;
+    border-color: var(--wf-surface);
+}
+
+/* Empty state */
+
+:root[data-theme="dark"] .projects-empty-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Alerts */
+
+:root[data-theme="dark"] .projects-alert-error,
+:root[data-theme="dark"] .projects-modal-error {
+    background: #451f27;
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .projects-alert-success {
+    background: #123c2b;
+    border-color: #166534;
+    color: #86efac;
+}
+
+/* Modal */
+
+:root[data-theme="dark"] .projects-modal {
+    background: var(--wf-surface);
+    border: 1px solid var(--wf-border);
+}
+
+:root[data-theme="dark"] .projects-modal-scroll {
+    scrollbar-color: #475569 transparent;
+}
+
+:root[data-theme="dark"] .projects-modal-scroll::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .projects-employee-list::-webkit-scrollbar-thumb {
+    background: #475569;
+}
+
+:root[data-theme="dark"] .projects-form-group label,
+:root[data-theme="dark"] .projects-team-selection-header label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-form-group input,
+:root[data-theme="dark"] .projects-form-group select,
+:root[data-theme="dark"] .projects-form-group textarea {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-form-group input::placeholder,
+:root[data-theme="dark"] .projects-form-group textarea::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .projects-form-group input:focus,
+:root[data-theme="dark"] .projects-form-group select:focus,
+:root[data-theme="dark"] .projects-form-group textarea:focus {
+    background: var(--wf-input-bg);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px #1e3a5f;
+}
+
+:root[data-theme="dark"] .projects-form-group input:disabled {
+    background: #1e293b;
+    color: var(--wf-muted);
+}
+
+/* Employee selection */
+
+:root[data-theme="dark"] .projects-employee-list {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .projects-employee-option {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .projects-employee-option.selected {
+    background: #1e3a5f;
+    border-color: #3b82f6;
+}
+
+:root[data-theme="dark"] .projects-employee-details strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .projects-employee-details small,
+:root[data-theme="dark"] .projects-no-employees {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .projects-employee-avatar {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Modal footer */
+
+:root[data-theme="dark"] .projects-modal-footer {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .projects-cancel-button {
+    background: #334155;
+    border-color: var(--wf-border);
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .projects-cancel-button:hover {
+    background: #475569;
+}

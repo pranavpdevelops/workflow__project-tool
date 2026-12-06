@@ -869,3 +869,290 @@
         transition: none;
     }
 }
+
+/* =========================================
+   RESEND PASSWORD SETUP EMAIL BUTTON
+========================================= */
+
+.em-actions button.resend {
+    color: #347df0;
+    border-color: #d6e5ff;
+    background: #edf4ff;
+}
+
+.em-actions button.resend:hover {
+    color: #ffffff;
+    border-color: #347df0;
+    background: #347df0;
+}
+
+.em-actions button.resend:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.em-actions button.resend svg {
+    flex-shrink: 0;
+}
+
+/* =========================================
+   WORKFLOW - EMPLOYEE MANAGEMENT DARK MODE
+========================================= */
+
+:root[data-theme="dark"] .em-page {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-heading h2,
+:root[data-theme="dark"] .em-table-toolbar h3,
+:root[data-theme="dark"] .em-summary-card strong,
+:root[data-theme="dark"] .em-person-details strong,
+:root[data-theme="dark"] .em-state h3,
+:root[data-theme="dark"] .em-modal-header h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-heading p,
+:root[data-theme="dark"] .em-summary-card span,
+:root[data-theme="dark"] .em-table-toolbar p,
+:root[data-theme="dark"] .em-person-details span,
+:root[data-theme="dark"] .em-department,
+:root[data-theme="dark"] .em-job-title,
+:root[data-theme="dark"] .em-date,
+:root[data-theme="dark"] .em-state p,
+:root[data-theme="dark"] .em-modal-header p {
+    color: var(--wf-muted);
+}
+
+/* Summary cards and table */
+
+:root[data-theme="dark"] .em-summary-card,
+:root[data-theme="dark"] .em-table-panel {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 18px #00000020;
+}
+
+:root[data-theme="dark"] .em-table-toolbar {
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-table-toolbar h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-search,
+:root[data-theme="dark"] .em-refresh-button {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .em-refresh-button {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .em-refresh-button:hover {
+    color: #93c5fd;
+    background: var(--wf-hover);
+}
+
+/* Table */
+
+:root[data-theme="dark"] .em-table thead {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .em-table th {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .em-table td {
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-table tbody tr:hover {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .em-person-details strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-person-details span,
+:root[data-theme="dark"] .em-department,
+:root[data-theme="dark"] .em-job-title,
+:root[data-theme="dark"] .em-date {
+    color: var(--wf-muted);
+}
+
+/* Status badges */
+
+:root[data-theme="dark"] .em-status.is-active {
+    color: #86efac;
+    background: #14532d;
+}
+
+:root[data-theme="dark"] .em-status.is-inactive {
+    color: #fdba74;
+    background: #713f12;
+}
+
+/* Action buttons */
+
+:root[data-theme="dark"] .em-actions button {
+    color: var(--wf-muted);
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-actions button:hover {
+    color: #93c5fd;
+    background: #1e3a5f;
+    border-color: #3b82f6;
+}
+
+:root[data-theme="dark"] .em-actions button.delete:hover {
+    color: #fca5a5;
+    background: #451f27;
+    border-color: #7f303b;
+}
+
+:root[data-theme="dark"] .em-actions button.resend {
+    color: #93c5fd;
+    background: #1e3a5f;
+    border-color: #334e78;
+}
+
+:root[data-theme="dark"] .em-actions button.resend:hover {
+    color: #ffffff;
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+/* Loading and empty states */
+
+:root[data-theme="dark"] .em-empty-icon {
+    color: #93c5fd;
+    background: #1e3a5f;
+}
+
+:root[data-theme="dark"] .em-spinner {
+    border-color: #334155;
+    border-top-color: #60a5fa;
+}
+
+/* Feedback messages */
+
+:root[data-theme="dark"] .em-message.error {
+    color: #fca5a5;
+    background: #451f27;
+    border-color: #7f303b;
+}
+
+:root[data-theme="dark"] .em-message.success {
+    color: #86efac;
+    background: #123c2b;
+    border-color: #166534;
+}
+
+/* Modal */
+
+:root[data-theme="dark"] .em-modal {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-modal-header {
+    background: var(--wf-surface);
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-modal-header h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-modal-header p {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .em-modal-close {
+    color: var(--wf-muted);
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-modal-close:hover {
+    color: #93c5fd;
+    background: var(--wf-hover);
+    border-color: #3b82f6;
+}
+
+/* Form fields */
+
+:root[data-theme="dark"] .em-field {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .em-field input {
+    color: var(--wf-text);
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-field input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .em-field input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px #1e3a5f;
+}
+
+:root[data-theme="dark"] .em-field input:disabled {
+    color: var(--wf-muted);
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .em-input-wrap svg {
+    color: var(--wf-muted);
+}
+
+/* Modal footer */
+
+:root[data-theme="dark"] .em-modal-actions {
+    background: var(--wf-surface);
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-cancel-button {
+    color: var(--wf-text);
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .em-cancel-button:hover {
+    background: var(--wf-hover);
+}
+
+/* Archive employee action */
+.em-actions button.archive {
+    color: #dc2626;
+}
+
+.em-actions button.archive:hover:not(:disabled) {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+:root[data-theme="dark"] .em-actions button.archive:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.16);
+    color: #f87171;
+}

@@ -837,3 +837,129 @@
         padding: 15px;
     }
 }
+
+/* =========================================
+   WORKFLOW LAYOUT - THEME SUPPORT
+========================================= */
+
+/* Main application */
+.wf-app-shell {
+    background: var(--wf-background);
+    color: var(--wf-text);
+}
+
+.wf-main-layout {
+    background: var(--wf-background);
+}
+
+.wf-dashboard-content {
+    background: var(--wf-background);
+}
+
+/* Topbar */
+.wf-topbar {
+    background: var(--wf-surface);
+    border-bottom-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+.wf-page-heading h1 {
+    color: var(--wf-text);
+}
+
+.wf-page-heading>span,
+.wf-topbar-date {
+    color: var(--wf-muted);
+}
+
+/* Topbar buttons */
+.wf-icon-button,
+.wf-logout-button,
+.wf-menu-button {
+    background: var(--wf-surface);
+    color: var(--wf-text);
+    border-color: var(--wf-border);
+}
+
+.wf-icon-button:hover,
+.wf-logout-button:hover {
+    background: var(--wf-hover);
+    color: var(--wf-primary);
+    border-color: var(--wf-primary);
+}
+
+/* User profile */
+.wf-profile-details strong {
+    color: var(--wf-text);
+}
+
+.wf-profile-details span,
+.wf-profile-chevron {
+    color: var(--wf-muted);
+}
+
+/* Footer */
+.wf-app-footer {
+    background: var(--wf-surface);
+    color: var(--wf-muted);
+    border-top-color: var(--wf-border);
+}
+
+/* Coming soon section */
+.wf-coming-soon {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+}
+
+.wf-coming-soon h2 {
+    color: var(--wf-text);
+}
+
+.wf-coming-soon p {
+    color: var(--wf-muted);
+}
+
+/* Theme-aware inputs and cards inside layout */
+.wf-main-layout .wf-card {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+/* =========================================
+   DARK MODE SPECIFIC FIXES
+========================================= */
+
+:root[data-theme="dark"] .wf-sidebar {
+    background: linear-gradient(180deg,
+            #020617 0%,
+            #0f172a 100%);
+}
+
+:root[data-theme="dark"] .wf-topbar {
+    background: rgb(30 41 59 / 95%);
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-app-footer {
+    background: var(--wf-surface);
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .wf-coming-icon {
+    background: #172554;
+    color: #60a5fa;
+}
+
+:root[data-theme="dark"] .wf-notification-dot {
+    border-color: var(--wf-surface);
+}
+
+:root[data-theme="dark"] .wf-menu-button:hover {
+    background: var(--wf-hover);
+    color: var(--wf-primary);
+}
+
+:root[data-theme="dark"] .wf-primary-button {
+    color: #ffffff;
+}

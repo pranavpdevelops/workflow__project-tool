@@ -1,0 +1,163 @@
+.wf-alert-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(5px);
+    animation: wfAlertFadeIn 0.2s ease;
+}
+
+.wf-alert-modal {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 34px 30px 28px;
+    text-align: center;
+    background: var(--wf-surface, #ffffff);
+    color: var(--wf-text, #172554);
+    border: 1px solid var(--wf-border, #e2e8f0);
+    border-radius: 20px;
+    box-shadow: 0 25px 70px rgba(15, 23, 42, 0.22);
+    animation: wfAlertScaleIn 0.25s ease;
+}
+
+.wf-alert-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--wf-muted, #64748b);
+    cursor: pointer;
+}
+
+.wf-alert-close:hover {
+    background: var(--wf-hover, #eff6ff);
+}
+
+.wf-alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+}
+
+.wf-alert-success .wf-alert-icon {
+    color: #16a34a;
+    background: #dcfce7;
+}
+
+.wf-alert-error .wf-alert-icon {
+    color: #dc2626;
+    background: #fee2e2;
+}
+
+.wf-alert-warning .wf-alert-icon {
+    color: #d97706;
+    background: #fef3c7;
+}
+
+.wf-alert-info .wf-alert-icon {
+    color: #2563eb;
+    background: #dbeafe;
+}
+
+.wf-alert-modal h3 {
+    margin: 0 0 10px;
+    font-size: 21px;
+    font-weight: 750;
+    color: var(--wf-text, #172554);
+}
+
+.wf-alert-modal p {
+    margin: 0;
+    color: var(--wf-muted, #64748b);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.wf-alert-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 27px;
+}
+
+.wf-alert-actions button {
+    min-width: 105px;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.wf-alert-confirm {
+    color: #ffffff;
+    background: var(--wf-primary, #2563eb);
+}
+
+.wf-alert-confirm:hover {
+    background: var(--wf-primary-dark, #1d4ed8);
+    transform: translateY(-1px);
+}
+
+.wf-alert-cancel {
+    color: var(--wf-text, #334155);
+    background: var(--wf-hover, #f1f5f9);
+}
+
+.wf-alert-cancel:hover {
+    opacity: 0.8;
+}
+
+@keyframes wfAlertFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes wfAlertScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.92) translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .wf-alert-modal {
+        padding: 30px 20px 24px;
+    }
+
+    .wf-alert-actions {
+        flex-direction: column-reverse;
+    }
+
+    .wf-alert-actions button {
+        width: 100%;
+    }
+}

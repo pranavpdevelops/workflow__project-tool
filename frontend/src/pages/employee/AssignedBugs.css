@@ -643,3 +643,194 @@
         width: 100%;
     }
 }
+
+/* ========================================
+   ASSIGNED BUGS - DARK MODE
+======================================== */
+
+:root[data-theme="dark"] .assigned-bugs-page {
+    color: var(--wf-text);
+}
+
+/* Headings and text */
+
+:root[data-theme="dark"] .assigned-bugs-header h1,
+:root[data-theme="dark"] .assigned-bugs-stat strong,
+:root[data-theme="dark"] .assigned-bug-title-area h3,
+:root[data-theme="dark"] .assigned-bug-description h4,
+:root[data-theme="dark"] .assigned-bug-section-title h4,
+:root[data-theme="dark"] .assigned-bugs-empty h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .assigned-bugs-header p,
+:root[data-theme="dark"] .assigned-bugs-stat span,
+:root[data-theme="dark"] .assigned-bug-date,
+:root[data-theme="dark"] .assigned-bug-description p,
+:root[data-theme="dark"] .assigned-bug-details div,
+:root[data-theme="dark"] .assigned-bug-no-updates,
+:root[data-theme="dark"] .assigned-bug-update p,
+:root[data-theme="dark"] .assigned-bug-update span,
+:root[data-theme="dark"] .assigned-bug-section-title span,
+:root[data-theme="dark"] .assigned-bugs-empty p {
+    color: var(--wf-muted);
+}
+
+/* Refresh button */
+
+:root[data-theme="dark"] .assigned-bugs-refresh {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    color: #93c5fd;
+}
+
+/* Statistics and bug cards */
+
+:root[data-theme="dark"] .assigned-bugs-stat,
+:root[data-theme="dark"] .assigned-bug-card,
+:root[data-theme="dark"] .assigned-bugs-empty {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 4px 15px #00000020;
+}
+
+/* Stat icons */
+
+:root[data-theme="dark"] .assigned-bugs-stat-icon.blue,
+:root[data-theme="dark"] .assigned-bug-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .assigned-bugs-stat-icon.orange {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .assigned-bugs-stat-icon.purple {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .assigned-bugs-stat-icon.green {
+    background: #14532d;
+    color: #86efac;
+}
+
+/* Search and filters */
+
+:root[data-theme="dark"] .assigned-bugs-search,
+:root[data-theme="dark"] .assigned-bugs-toolbar select {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .assigned-bugs-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .assigned-bugs-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+/* Severity and status badges */
+
+:root[data-theme="dark"] .severity-low,
+:root[data-theme="dark"] .status-closed {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .severity-medium {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .severity-high,
+:root[data-theme="dark"] .status-open {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .severity-critical {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .status-in-progress {
+    background: #373064;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .status-resolved {
+    background: #14532d;
+    color: #86efac;
+}
+
+/* Description */
+
+:root[data-theme="dark"] .assigned-bug-description {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .assigned-bug-details svg {
+    color: var(--wf-muted);
+}
+
+/* Investigation history */
+
+:root[data-theme="dark"] .assigned-bug-updates {
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .assigned-bug-update-dot {
+    background: #2dd4bf;
+    box-shadow: 0 0 0 4px #134e4a;
+}
+
+/* Add update form */
+
+:root[data-theme="dark"] .assigned-bug-add-update {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .assigned-bug-add-update label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .assigned-bug-add-update textarea {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .assigned-bug-add-update textarea::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .assigned-bug-update-footer>span {
+    color: var(--wf-muted);
+}
+
+/* Closed message */
+
+:root[data-theme="dark"] .assigned-bug-closed-message {
+    background: #123c2b;
+    color: #86efac;
+}
+
+/* Alerts */
+
+:root[data-theme="dark"] .assigned-bugs-alert.error {
+    background: #451f27;
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .assigned-bugs-alert.success {
+    background: #123c2b;
+    border-color: #166534;
+    color: #86efac;
+}

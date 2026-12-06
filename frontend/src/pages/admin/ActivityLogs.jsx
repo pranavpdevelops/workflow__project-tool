@@ -10,29 +10,37 @@ import {
     Tablet,
     Clock,
     User,
-    Filter,
-    XCircle,
-    CheckCircle,
+    X,
     AlertCircle,
-    LogOut,
     Ban,
+    CalendarDays,
+    Globe,
+    CheckCircle2,
+    History,
 } from "lucide-react";
 
 import api from "../../services/api";
 import "./ActivityLogs.css";
 
-const getData = (response) =>
-    response?.data?.data || response?.data || {};
+// Get the useful data from the API response.
+const getResponseData = (response) => {
+    return response?.data?.data || response?.data || {};
+};
 
-const getId = (value) =>
-    String(value?._id || value?.id || value || "");
+// Get an ID from a MongoDB document or populated user.
+const getId = (item) => {
+    return String(item?._id || item?.id || item || "");
+};
 
+// Convert a date into a readable Indian date and time.
 const formatDate = (value) => {
-    if (!value) return "—";
+    if (!value) return "Not available";
 
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) return "—";
+    if (Number.isNaN(date.getTime())) {
+        return "Not available";
+    }
 
     return date.toLocaleString("en-IN", {
         dateStyle: "medium",
@@ -40,62 +48,131 @@ const formatDate = (value) => {
     });
 };
 
-const formatAction = (value = "") =>
-    value
+// Convert "employee-login" into "Employee Login".
+const formatAction = (action = "") => {
+    return action
         .split("-")
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(" ");
-
-const getSessionStatusClass = (status) => {
-    switch (status) {
-        case "active":
-            return "active";
-        case "logged-out":
-            return "logged-out";
-        case "revoked":
-            return "revoked";
-        case "expired":
-            return "expired";
-        default:
-            return "unknown";
-    }
 };
 
+// Select an icon based on the device information.
 const getDeviceIcon = (device = "", userAgent = "") => {
-    const value = `${device} ${userAgent}`.toLowerCase();
+    const deviceText = `${device} ${userAgent}`.toLowerCase();
 
-    if (/mobile|android|iphone/.test(value)) return Smartphone;
-    if (/ipad|tablet/.test(value)) return Tablet;
+    if (/ipad|tablet/.test(deviceText)) {
+        return Tablet;
+    }
+
+    if (/mobile|android|iphone/.test(deviceText)) {
+        return Smartphone;
+    }
 
     return Monitor;
 };
 
+// Convert session status into a readable label.
+const formatStatus = (status = "unknown") => {
+    return status
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+};
+
+// Reusable loading display.
+const LoadingState = ({ message }) => (
+    <div className="wf-activity-state">
+        <RefreshCw size={28} className="wf-activity-spinner" />
+        <h3>Loading...</h3>
+        <p>{message}</p>
+    </div>
+);
+
+// Reusable empty display.
+const EmptyState = ({ icon: Icon, title, message }) => (
+    <div className="wf-activity-state">
+        <div className="wf-activity-state-icon">
+            <Icon size={28} />
+        </div>
+        <h3>{title}</h3>
+        <p>{message}</p>
+    </div>
+);
+
+// Reusable search input.
+const SearchInput = ({ value, onChange, placeholder }) => (
+    <div className="wf-activity-search">
+        <Search size={18} />
+        <input
+            type="text"
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            placeholder={placeholder}
+        />
+        {value && (
+            <button
+                type="button"
+                className="wf-search-clear"
+                onClick={() => onChange("")}
+                aria-label="Clear search"
+            >
+                <X size={15} />
+            </button>
+        )}
+    </div>
+);
+
+// Reusable statistics card.
+const StatCard = ({ icon: Icon, label, value, color }) => (
+    <div className="wf-session-stat-card">
+        <div className={`wf-stat-icon ${color}`}>
+            <Icon size={21} />
+        </div>
+
+        <div>
+            <p>{label}</p>
+            <h3>{value}</h3>
+        </div>
+    </div>
+);
+
 const ActivityLogs = () => {
+    // Which page tab is currently selected?
     const [activeTab, setActiveTab] = useState("activities");
 
+    // Data received from the backend.
     const [activities, setActivities] = useState([]);
     const [sessions, setSessions] = useState([]);
 
+    // Loading states.
     const [loadingActivities, setLoadingActivities] = useState(true);
     const [loadingSessions, setLoadingSessions] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
+    // Activity filters.
     const [activitySearch, setActivitySearch] = useState("");
     const [activityFilter, setActivityFilter] = useState("all");
     const [userFilter, setUserFilter] = useState("all");
 
+    // Session filters.
     const [sessionSearch, setSessionSearch] = useState("");
     const [sessionFilter, setSessionFilter] = useState("all");
 
+    // Session currently being revoked.
     const [revokingId, setRevokingId] = useState("");
+
+    // Error message shown on the page.
     const [error, setError] = useState("");
 
+    // -----------------------------------------
+    // 1. Fetch activity logs from the backend
+    // -----------------------------------------
     const fetchActivities = useCallback(async () => {
         setLoadingActivities(true);
 
         try {
             const response = await api.get("/activities?limit=100");
-            const data = getData(response);
+            const data = getResponseData(response);
 
             setActivities(
                 Array.isArray(data.activities) ? data.activities : []
@@ -110,12 +187,15 @@ const ActivityLogs = () => {
         }
     }, []);
 
+    // -----------------------------------------
+    // 2. Fetch login sessions from the backend
+    // -----------------------------------------
     const fetchSessions = useCallback(async () => {
         setLoadingSessions(true);
 
         try {
             const response = await api.get("/sessions?limit=200");
-            const data = getData(response);
+            const data = getResponseData(response);
 
             setSessions(
                 Array.isArray(data.sessions) ? data.sessions : []
@@ -130,86 +210,96 @@ const ActivityLogs = () => {
         }
     }, []);
 
+    // -----------------------------------------
+    // 3. Refresh both sections
+    // -----------------------------------------
     const refreshAll = async () => {
         setRefreshing(true);
         setError("");
 
-        await Promise.all([
-            fetchActivities(),
-            fetchSessions(),
-        ]);
-
-        setRefreshing(false);
+        try {
+            await Promise.all([
+                fetchActivities(),
+                fetchSessions(),
+            ]);
+        } finally {
+            setRefreshing(false);
+        }
     };
 
+    // Load both sections when the page opens.
     useEffect(() => {
         fetchActivities();
         fetchSessions();
     }, [fetchActivities, fetchSessions]);
 
+    // -----------------------------------------
+    // 4. Get unique users for the user filter
+    // -----------------------------------------
     const uniqueUsers = useMemo(() => {
-        const map = new Map();
+        const usersMap = new Map();
 
-        activities.forEach((item) => {
-            if (item.user?._id) {
-                map.set(getId(item.user), item.user);
+        activities.forEach((activity) => {
+            if (activity.user?._id || activity.user?.id) {
+                usersMap.set(getId(activity.user), activity.user);
             }
         });
 
-        return Array.from(map.values());
+        return Array.from(usersMap.values());
     }, [activities]);
 
+    // -----------------------------------------
+    // 5. Filter activity logs
+    // -----------------------------------------
     const filteredActivities = useMemo(() => {
-        return activities.filter((item) => {
+        return activities.filter((activity) => {
             const searchText = activitySearch.trim().toLowerCase();
+
+            const searchableValues = [
+                activity.description,
+                activity.action,
+                activity.user?.name,
+                activity.user?.email,
+            ];
 
             const matchesSearch =
                 !searchText ||
-                [
-                    item.description,
-                    item.action,
-                    item.user?.name,
-                    item.user?.email,
-                ]
-                    .filter(Boolean)
-                    .some((value) =>
-                        String(value).toLowerCase().includes(searchText)
-                    );
+                searchableValues.some((value) =>
+                    String(value || "").toLowerCase().includes(searchText)
+                );
 
             const matchesAction =
                 activityFilter === "all" ||
-                item.action === activityFilter;
+                activity.action === activityFilter;
 
             const matchesUser =
                 userFilter === "all" ||
-                getId(item.user) === userFilter;
+                getId(activity.user) === userFilter;
 
             return matchesSearch && matchesAction && matchesUser;
         });
-    }, [
-        activities,
-        activitySearch,
-        activityFilter,
-        userFilter,
-    ]);
+    }, [activities, activitySearch, activityFilter, userFilter]);
 
+    // -----------------------------------------
+    // 6. Filter login sessions
+    // -----------------------------------------
     const filteredSessions = useMemo(() => {
         return sessions.filter((session) => {
             const searchText = sessionSearch.trim().toLowerCase();
 
+            const searchableValues = [
+                session.user?.name,
+                session.user?.email,
+                session.ipAddress,
+                session.deviceInfo,
+                session.userAgent,
+            ];
+
             const matchesSearch =
                 !searchText ||
-                [
-                    session.user?.name,
-                    session.user?.email,
-                    session.ipAddress,
-                    session.deviceInfo,
-                    session.userAgent,
-                ]
-                    .filter(Boolean)
-                    .some((value) =>
-                        String(value).toLowerCase().includes(searchText)
-                    );
+                searchableValues.some((value) =>
+                    String(value || "").toLowerCase().includes(searchText)
+                );
 
             const matchesStatus =
                 sessionFilter === "all" ||
@@ -219,20 +309,33 @@ const ActivityLogs = () => {
         });
     }, [sessions, sessionSearch, sessionFilter]);
 
+    // -----------------------------------------
+    // 7. Calculate session statistics
+    // -----------------------------------------
     const sessionCounts = useMemo(() => ({
         total: sessions.length,
-        active: sessions.filter((item) => item.status === "active").length,
-        revoked: sessions.filter((item) => item.status === "revoked").length,
-        expired: sessions.filter((item) => item.status === "expired").length,
+        active: sessions.filter(
+            (session) => session.status === "active"
+        ).length,
+        revoked: sessions.filter(
+            (session) => session.status === "revoked"
+        ).length,
+        expired: sessions.filter(
+            (session) => session.status === "expired"
+        ).length,
     }), [sessions]);
 
+    // -----------------------------------------
+    // 8. Revoke an active login session
+    // -----------------------------------------
     const handleRevoke = async (session) => {
         const sessionId = getId(session);
 
         if (!sessionId || revokingId) return;
 
         const confirmed = window.confirm(
-            `Revoke the login session for ${session.user?.name || "this user"}? They will need to log in again.`
+            `Revoke the login session for ${session.user?.name || "this user"
+            }? They will need to log in again.`
         );
 
         if (!confirmed) return;
@@ -241,10 +344,12 @@ const ActivityLogs = () => {
         setError("");
 
         try {
+            // Send revoke request to the backend.
             await api.patch(`/sessions/${sessionId}/revoke`);
 
-            setSessions((previous) =>
-                previous.map((item) =>
+            // Update the session immediately in the UI.
+            setSessions((previousSessions) =>
+                previousSessions.map((item) =>
                     getId(item) === sessionId
                         ? {
                             ...item,
@@ -256,6 +361,7 @@ const ActivityLogs = () => {
                 )
             );
 
+            // Reload activity logs to show the revoke action.
             await fetchActivities();
         } catch (err) {
             setError(
@@ -269,14 +375,19 @@ const ActivityLogs = () => {
 
     return (
         <div className="wf-activity-page">
-            <div className="wf-activity-heading">
+
+            {/* PAGE HEADER */}
+            <header className="wf-activity-heading">
                 <div>
                     <span className="wf-activity-eyebrow">
                         ADMINISTRATION
                     </span>
+
                     <h1>Activity & Sessions</h1>
+
                     <p>
-                        Monitor user activity and manage login sessions.
+                        Track user actions, monitor login devices, and
+                        manage account sessions.
                     </p>
                 </div>
 
@@ -287,66 +398,79 @@ const ActivityLogs = () => {
                 >
                     <RefreshCw
                         size={17}
-                        className={refreshing ? "wf-spin" : ""}
+                        className={refreshing ? "wf-activity-spinner" : ""}
                     />
-                    Refresh
+                    {refreshing ? "Refreshing..." : "Refresh"}
                 </button>
-            </div>
+            </header>
 
+            {/* ERROR MESSAGE */}
             {error && (
                 <div className="wf-activity-error">
-                    <AlertCircle size={18} />
+                    <AlertCircle size={19} />
+
                     <span>{error}</span>
-                    <button onClick={() => setError("")}>
-                        <XCircle size={17} />
+
+                    <button
+                        onClick={() => setError("")}
+                        aria-label="Close error"
+                    >
+                        <X size={18} />
                     </button>
                 </div>
             )}
 
+            {/* PAGE TABS */}
             <div className="wf-activity-tabs">
                 <button
-                    className={activeTab === "activities" ? "active" : ""}
+                    className={
+                        activeTab === "activities" ? "active" : ""
+                    }
                     onClick={() => setActiveTab("activities")}
                 >
-                    <Activity size={17} />
+                    <Activity size={18} />
                     Activity Logs
+                    <span>{activities.length}</span>
                 </button>
 
                 <button
-                    className={activeTab === "sessions" ? "active" : ""}
+                    className={
+                        activeTab === "sessions" ? "active" : ""
+                    }
                     onClick={() => setActiveTab("sessions")}
                 >
-                    <ShieldCheck size={17} />
+                    <ShieldCheck size={18} />
                     Login Sessions
+                    <span>{sessions.length}</span>
                 </button>
             </div>
 
+            {/* =====================================
+                ACTIVITY LOGS TAB
+            ====================================== */}
             {activeTab === "activities" && (
                 <section className="wf-activity-section">
+
                     <div className="wf-activity-section-heading">
                         <div>
                             <h2>Recent Activities</h2>
                             <p>
-                                Review actions performed across WorkFlow.
+                                View actions performed by Admins and Employees.
                             </p>
                         </div>
 
                         <span className="wf-activity-count">
-                            {filteredActivities.length} activities
+                            {filteredActivities.length} results
                         </span>
                     </div>
 
+                    {/* SEARCH AND FILTERS */}
                     <div className="wf-activity-filters">
-                        <div className="wf-activity-search">
-                            <Search size={17} />
-                            <input
-                                value={activitySearch}
-                                onChange={(event) =>
-                                    setActivitySearch(event.target.value)
-                                }
-                                placeholder="Search activity or user..."
-                            />
-                        </div>
+                        <SearchInput
+                            value={activitySearch}
+                            onChange={setActivitySearch}
+                            placeholder="Search by user or activity..."
+                        />
 
                         <select
                             value={activityFilter}
@@ -355,7 +479,10 @@ const ActivityLogs = () => {
                             }
                         >
                             <option value="all">All activity types</option>
-                            {[...new Set(activities.map((item) => item.action))]
+
+                            {[...new Set(
+                                activities.map((item) => item.action)
+                            )]
                                 .filter(Boolean)
                                 .sort()
                                 .map((action) => (
@@ -372,115 +499,143 @@ const ActivityLogs = () => {
                             }
                         >
                             <option value="all">All users</option>
+
                             {uniqueUsers.map((user) => (
-                                <option key={getId(user)} value={getId(user)}>
+                                <option
+                                    key={getId(user)}
+                                    value={getId(user)}
+                                >
                                     {user.name || user.email}
                                 </option>
                             ))}
                         </select>
                     </div>
 
+                    {/* ACTIVITY LIST */}
                     {loadingActivities ? (
-                        <div className="wf-activity-empty">
-                            <RefreshCw className="wf-spin" size={24} />
-                            <p>Loading activities...</p>
-                        </div>
+                        <LoadingState message="Please wait while we load activity records." />
                     ) : filteredActivities.length === 0 ? (
-                        <div className="wf-activity-empty">
-                            <Activity size={32} />
-                            <h3>No activities found</h3>
-                            <p>Try changing your search or filters.</p>
-                        </div>
+                        <EmptyState
+                            icon={History}
+                            title="No activities found"
+                            message="Try changing your search or filters."
+                        />
                     ) : (
                         <div className="wf-activity-list">
                             {filteredActivities.map((item) => (
-                                <div
+                                <article
                                     className="wf-activity-item"
-                                    key={getId(item) || `${item.action}-${item.createdAt}`}
+                                    key={
+                                        getId(item) ||
+                                        `${item.action}-${item.createdAt}`
+                                    }
                                 >
                                     <div className="wf-activity-icon">
-                                        <Activity size={18} />
+                                        <Activity size={19} />
                                     </div>
 
                                     <div className="wf-activity-item-content">
                                         <div className="wf-activity-item-top">
-                                            <strong>
-                                                {item.user?.name || "Unknown user"}
-                                            </strong>
+                                            <div className="wf-activity-user">
+                                                <strong>
+                                                    {item.user?.name ||
+                                                        "Unknown user"}
+                                                </strong>
 
-                                            <span className="wf-activity-role">
-                                                {item.user?.role || "user"}
+                                                <span className="wf-activity-role">
+                                                    {item.user?.role || "user"}
+                                                </span>
+                                            </div>
+
+                                            <span className="wf-activity-date">
+                                                <Clock size={14} />
+                                                {formatDate(item.createdAt)}
                                             </span>
                                         </div>
 
-                                        <p>{item.description}</p>
+                                        <p className="wf-activity-description">
+                                            {item.description ||
+                                                "No description available."}
+                                        </p>
 
                                         <div className="wf-activity-meta">
-                                            <span>
+                                            <span className="wf-activity-action">
                                                 {formatAction(item.action)}
                                             </span>
-                                            <span>
-                                                {formatDate(item.createdAt)}
-                                            </span>
+
                                             {item.ipAddress && (
                                                 <span>
-                                                    IP: {item.ipAddress}
+                                                    <Globe size={13} />
+                                                    {item.ipAddress}
                                                 </span>
                                             )}
                                         </div>
                                     </div>
-                                </div>
+                                </article>
                             ))}
                         </div>
                     )}
                 </section>
             )}
 
+            {/* =====================================
+                LOGIN SESSIONS TAB
+            ====================================== */}
             {activeTab === "sessions" && (
                 <section className="wf-activity-section">
+
+                    {/* SESSION STATISTICS */}
                     <div className="wf-session-stats">
-                        <div className="wf-session-stat">
-                            <span>Total Sessions</span>
-                            <strong>{sessionCounts.total}</strong>
-                        </div>
-                        <div className="wf-session-stat green">
-                            <span>Active</span>
-                            <strong>{sessionCounts.active}</strong>
-                        </div>
-                        <div className="wf-session-stat red">
-                            <span>Revoked</span>
-                            <strong>{sessionCounts.revoked}</strong>
-                        </div>
-                        <div className="wf-session-stat orange">
-                            <span>Expired</span>
-                            <strong>{sessionCounts.expired}</strong>
-                        </div>
+                        <StatCard
+                            icon={Monitor}
+                            label="Total Sessions"
+                            value={sessionCounts.total}
+                            color="blue"
+                        />
+
+                        <StatCard
+                            icon={CheckCircle2}
+                            label="Active Sessions"
+                            value={sessionCounts.active}
+                            color="green"
+                        />
+
+                        <StatCard
+                            icon={Ban}
+                            label="Revoked Sessions"
+                            value={sessionCounts.revoked}
+                            color="red"
+                        />
+
+                        <StatCard
+                            icon={Clock}
+                            label="Expired Sessions"
+                            value={sessionCounts.expired}
+                            color="orange"
+                        />
                     </div>
 
                     <div className="wf-activity-section-heading">
                         <div>
                             <h2>Login Sessions</h2>
                             <p>
-                                Review devices and revoke active sessions.
+                                Monitor logged-in devices and revoke access
+                                when necessary.
                             </p>
                         </div>
 
                         <span className="wf-activity-count">
-                            {filteredSessions.length} sessions
+                            {filteredSessions.length} results
                         </span>
                     </div>
 
+                    {/* SESSION SEARCH AND FILTER */}
                     <div className="wf-activity-filters">
-                        <div className="wf-activity-search">
-                            <Search size={17} />
-                            <input
-                                value={sessionSearch}
-                                onChange={(event) =>
-                                    setSessionSearch(event.target.value)
-                                }
-                                placeholder="Search user, device or IP..."
-                            />
-                        </div>
+                        <SearchInput
+                            value={sessionSearch}
+                            onChange={setSessionSearch}
+                            placeholder="Search user, device or IP..."
+                        />
 
                         <select
                             value={sessionFilter}
@@ -496,17 +651,15 @@ const ActivityLogs = () => {
                         </select>
                     </div>
 
+                    {/* SESSION LIST */}
                     {loadingSessions ? (
-                        <div className="wf-activity-empty">
-                            <RefreshCw className="wf-spin" size={24} />
-                            <p>Loading sessions...</p>
-                        </div>
+                        <LoadingState message="Please wait while we load login sessions." />
                     ) : filteredSessions.length === 0 ? (
-                        <div className="wf-activity-empty">
-                            <ShieldCheck size={32} />
-                            <h3>No sessions found</h3>
-                            <p>Try changing your search or filters.</p>
-                        </div>
+                        <EmptyState
+                            icon={ShieldCheck}
+                            title="No sessions found"
+                            message="Try changing your search or status filter."
+                        />
                     ) : (
                         <div className="wf-session-list">
                             {filteredSessions.map((session) => {
@@ -522,46 +675,65 @@ const ActivityLogs = () => {
                                         className="wf-session-card"
                                         key={sessionId}
                                     >
+                                        {/* DEVICE ICON */}
                                         <div className="wf-session-device-icon">
-                                            <DeviceIcon size={23} />
+                                            <DeviceIcon size={25} />
                                         </div>
 
+                                        {/* SESSION INFORMATION */}
                                         <div className="wf-session-main">
                                             <div className="wf-session-user-row">
                                                 <div>
                                                     <h3>
-                                                        {session.user?.name || "Unknown user"}
+                                                        {session.user?.name ||
+                                                            "Unknown user"}
                                                     </h3>
+
                                                     <p>
-                                                        {session.user?.email || "No email"}
+                                                        {session.user?.email ||
+                                                            "No email available"}
                                                     </p>
                                                 </div>
 
                                                 <span
-                                                    className={`wf-session-status ${getSessionStatusClass(session.status)}`}
+                                                    className={`wf-session-status ${session.status || "unknown"}`}
                                                 >
-                                                    {session.status}
+                                                    {formatStatus(session.status)}
                                                 </span>
                                             </div>
 
                                             <div className="wf-session-details">
                                                 <span>
-                                                    <User size={14} />
-                                                    {session.user?.role || "user"}
+                                                    <User size={15} />
+                                                    {session.user?.role || "User"}
                                                 </span>
+
                                                 <span>
-                                                    <Monitor size={14} />
-                                                    {session.deviceInfo || "Device not identified"}
+                                                    <Monitor size={15} />
+                                                    {session.deviceInfo ||
+                                                        "Device not identified"}
                                                 </span>
+
                                                 <span>
-                                                    IP: {session.ipAddress || "Unavailable"}
+                                                    <Globe size={15} />
+                                                    {session.ipAddress ||
+                                                        "IP unavailable"}
                                                 </span>
+
                                                 <span>
-                                                    <Clock size={14} />
-                                                    Last active: {formatDate(session.lastActivityAt)}
+                                                    <Clock size={15} />
+                                                    Last active:{" "}
+                                                    {formatDate(
+                                                        session.lastActivityAt
+                                                    )}
                                                 </span>
+
                                                 <span>
-                                                    Expires: {formatDate(session.expiresAt)}
+                                                    <CalendarDays size={15} />
+                                                    Expires:{" "}
+                                                    {formatDate(
+                                                        session.expiresAt
+                                                    )}
                                                 </span>
                                             </div>
 
@@ -572,16 +744,22 @@ const ActivityLogs = () => {
                                             )}
                                         </div>
 
+                                        {/* REVOKE BUTTON */}
                                         {session.status === "active" && (
                                             <button
                                                 className="wf-session-revoke"
-                                                onClick={() => handleRevoke(session)}
-                                                disabled={revokingId === sessionId}
+                                                onClick={() =>
+                                                    handleRevoke(session)
+                                                }
+                                                disabled={
+                                                    revokingId === sessionId
+                                                }
                                             >
                                                 <Ban size={15} />
+
                                                 {revokingId === sessionId
                                                     ? "Revoking..."
-                                                    : "Revoke"}
+                                                    : "Revoke session"}
                                             </button>
                                         )}
                                     </article>

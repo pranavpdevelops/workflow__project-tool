@@ -23,6 +23,7 @@ import {
 
 import api from "../../services/api";
 import KanbanBoard from "./KanbanBoard";
+import Alert from "../../components/common/Alert";
 import "./Tasks.css";
 
 const initialForm = {
@@ -112,6 +113,9 @@ function Tasks() {
     const [showModal, setShowModal] = useState(false);
     const [editingTask, setEditingTask] = useState(null);
     const [formData, setFormData] = useState(initialForm);
+
+    // Center-screen alert state
+    const [alertConfig, setAlertConfig] = useState(null);
 
     // Fetch tasks, projects and employees
     const fetchData = async () => {
@@ -340,14 +344,20 @@ function Tasks() {
         }
     };
 
-    // Delete task
-    const handleDelete = async (task) => {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${task.title}"?`
-        );
+    // Show delete confirmation
+    const handleDelete = (task) => {
+        setAlertConfig({
+            type: "warning",
+            title: "Delete Task?",
+            message: `Are you sure you want to delete "${task.title}"? This action cannot be undone.`,
+            confirmText: "Delete Task",
+            onConfirm: () => performDelete(task),
+        });
+    };
 
-        if (!confirmed) return;
-
+    // Perform task deletion
+    const performDelete = async (task) => {
+        setAlertConfig(null);
         setError("");
         setSuccess("");
 
@@ -358,9 +368,17 @@ function Tasks() {
                 previous.filter((item) => item._id !== task._id)
             );
 
-            setSuccess("Task deleted successfully.");
+            setAlertConfig({
+                type: "success",
+                title: "Task Deleted",
+                message: `"${task.title}" was deleted successfully.`,
+            });
         } catch (err) {
-            setError(getErrorMessage(err));
+            setAlertConfig({
+                type: "error",
+                title: "Delete Failed",
+                message: getErrorMessage(err),
+            });
         }
     };
 
@@ -460,6 +478,23 @@ function Tasks() {
 
     return (
         <div className="tasks-page">
+            {/* Center-screen Alert */}
+            <Alert
+                show={Boolean(alertConfig)}
+                type={alertConfig?.type || "info"}
+                title={alertConfig?.title}
+                message={alertConfig?.message}
+                confirmText={alertConfig?.confirmText || "OK"}
+                onConfirm={alertConfig?.onConfirm}
+                onClose={() => setAlertConfig(null)}
+                onCancel={
+                    alertConfig?.type === "warning"
+                        ? () => setAlertConfig(null)
+                        : undefined
+                }
+                cancelText="Cancel"
+            />
+
             {/* Page Header */}
             <div className="tasks-page-header">
                 <div>
@@ -487,9 +522,7 @@ function Tasks() {
             {error && !showModal && (
                 <div className="tasks-alert tasks-alert-error">
                     <AlertCircle size={18} />
-
                     <span>{error}</span>
-
                     <button onClick={() => setError("")}>
                         <X size={16} />
                     </button>
@@ -500,9 +533,7 @@ function Tasks() {
             {success && (
                 <div className="tasks-alert tasks-alert-success">
                     <CheckCircle2 size={18} />
-
                     <span>{success}</span>
-
                     <button onClick={() => setSuccess("")}>
                         <X size={16} />
                     </button>
@@ -1052,7 +1083,6 @@ function TaskRow({
 
     return (
         <tr>
-            {/* Task */}
             <td>
                 <div className="tasks-table-title">
                     <strong>{task.title}</strong>
@@ -1060,7 +1090,6 @@ function TaskRow({
                 </div>
             </td>
 
-            {/* Project */}
             <td>
                 <div className="tasks-table-detail">
                     <FolderKanban size={14} />
@@ -1068,7 +1097,6 @@ function TaskRow({
                 </div>
             </td>
 
-            {/* Assigned Employee */}
             <td>
                 <div className="tasks-table-detail">
                     <UserRound size={14} />
@@ -1076,7 +1104,6 @@ function TaskRow({
                 </div>
             </td>
 
-            {/* Priority */}
             <td>
                 <span
                     className={`tasks-priority-badge priority-${task.priority}`}
@@ -1086,7 +1113,6 @@ function TaskRow({
                 </span>
             </td>
 
-            {/* Work Status */}
             <td>
                 <span
                     className={`tasks-status-badge status-${task.status}`}
@@ -1095,7 +1121,6 @@ function TaskRow({
                 </span>
             </td>
 
-            {/* Acceptance and Reassignment */}
             <td>
                 <div className="tasks-acceptance-cell">
                     <span
@@ -1106,7 +1131,6 @@ function TaskRow({
 
                     {acceptance === "rejected" && (
                         <>
-                            {/* Employee Rejection Reason */}
                             <div className="tasks-rejection-reason">
                                 <strong>Employee's Reason:</strong>
 
@@ -1116,7 +1140,6 @@ function TaskRow({
                                 </span>
                             </div>
 
-                            {/* Reassign to Same Employee */}
                             <button
                                 type="button"
                                 className="tasks-reassign-button"
@@ -1138,7 +1161,6 @@ function TaskRow({
                                     : "Reassign to Same Employee"}
                             </button>
 
-                            {/* Reassign to Another Employee */}
                             <div className="tasks-reassign-other">
                                 <label>
                                     Choose another employee
@@ -1199,7 +1221,6 @@ function TaskRow({
                 </div>
             </td>
 
-            {/* Due Date */}
             <td>
                 <div className="tasks-table-detail">
                     <CalendarDays size={14} />
@@ -1207,7 +1228,6 @@ function TaskRow({
                 </div>
             </td>
 
-            {/* Progress */}
             <td>
                 <div className="tasks-progress-cell">
                     <div className="tasks-progress-track">
@@ -1231,7 +1251,6 @@ function TaskRow({
                 </div>
             </td>
 
-            {/* Actions */}
             <td>
                 <div className="tasks-row-actions">
                     <button

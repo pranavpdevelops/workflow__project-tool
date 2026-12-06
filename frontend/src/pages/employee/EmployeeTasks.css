@@ -702,3 +702,194 @@
         padding: 18px;
     }
 }
+
+/* ========================================
+   EMPLOYEE TASKS - DARK MODE
+======================================== */
+
+:root[data-theme="dark"] .employee-tasks-page {
+    color: var(--wf-text);
+}
+
+/* Headings and text */
+
+:root[data-theme="dark"] .employee-tasks-header h1,
+:root[data-theme="dark"] .employee-task-stat h3,
+:root[data-theme="dark"] .employee-task-card-title h3,
+:root[data-theme="dark"] .employee-progress-heading h4,
+:root[data-theme="dark"] .employee-task-status-row strong,
+:root[data-theme="dark"] .employee-task-empty h3,
+:root[data-theme="dark"] .employee-reject-modal-header h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-tasks-header p,
+:root[data-theme="dark"] .employee-task-stat span,
+:root[data-theme="dark"] .employee-task-card-title p,
+:root[data-theme="dark"] .employee-task-meta,
+:root[data-theme="dark"] .employee-task-status-row,
+:root[data-theme="dark"] .employee-task-empty p,
+:root[data-theme="dark"] .employee-reject-modal-header p,
+:root[data-theme="dark"] .employee-reject-character-count {
+    color: var(--wf-muted);
+}
+
+/* Stat cards and task cards */
+
+:root[data-theme="dark"] .employee-task-stat,
+:root[data-theme="dark"] .employee-task-card,
+:root[data-theme="dark"] .employee-task-empty,
+:root[data-theme="dark"] .employee-reject-modal {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 20px #00000020;
+}
+
+/* Stat icons */
+
+:root[data-theme="dark"] .employee-task-stat-icon.blue {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .employee-task-stat-icon.orange {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .employee-task-stat-icon.teal {
+    background: #134e4a;
+    color: #5eead4;
+}
+
+:root[data-theme="dark"] .employee-task-stat-icon.purple {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+/* Search and filter controls */
+
+:root[data-theme="dark"] .employee-task-search,
+:root[data-theme="dark"] .employee-task-toolbar select,
+:root[data-theme="dark"] .employee-progress-fields select,
+:root[data-theme="dark"] .employee-progress-fields input {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-task-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-task-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-task-toolbar select:focus,
+:root[data-theme="dark"] .employee-progress-fields select:focus,
+:root[data-theme="dark"] .employee-progress-fields input:focus {
+    box-shadow: 0 0 0 3px #1e3a5f;
+}
+
+/* Acceptance badges */
+
+:root[data-theme="dark"] .employee-acceptance-badge.pending {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .employee-acceptance-badge.accepted {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .employee-acceptance-badge.rejected {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Priority badges */
+
+:root[data-theme="dark"] .employee-priority {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .employee-priority.high,
+:root[data-theme="dark"] .employee-priority.critical {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .employee-priority.medium {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .employee-priority.low {
+    background: #14532d;
+    color: #86efac;
+}
+
+/* Progress */
+
+:root[data-theme="dark"] .employee-task-progress-track {
+    background: #334155;
+}
+
+:root[data-theme="dark"] .employee-progress-editor {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-progress-fields label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-progress-heading span {
+    color: #5eead4;
+}
+
+/* Rejection information */
+
+:root[data-theme="dark"] .employee-rejection-info {
+    background: #451f27;
+    color: #fda4af;
+}
+
+/* Alerts */
+
+:root[data-theme="dark"] .employee-message-error {
+    background: #451f27;
+    color: #fca5a5;
+    border-color: #7f303b;
+}
+
+:root[data-theme="dark"] .employee-message-success {
+    background: #123c2b;
+    color: #86efac;
+    border-color: #166534;
+}
+
+/* Reject modal */
+
+:root[data-theme="dark"] .employee-reject-modal-header button,
+:root[data-theme="dark"] .employee-cancel-button {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .employee-reject-modal textarea {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-reject-modal textarea::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-reject-modal textarea:focus {
+    box-shadow: 0 0 0 3px #1e3a5f;
+}

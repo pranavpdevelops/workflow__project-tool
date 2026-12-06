@@ -6,18 +6,29 @@ const attachmentSchema = new mongoose.Schema(
         url: {
             type: String,
             required: true,
+            trim: true,
+            maxlength: 1000,
         },
+
         originalName: {
             type: String,
             required: true,
+            trim: true,
+            maxlength: 255,
         },
+
         mimeType: {
             type: String,
             required: true,
+            trim: true,
+            maxlength: 150,
         },
+
         size: {
             type: Number,
             required: true,
+            min: 1,
+            max: 10 * 1024 * 1024,
         },
     },
     { _id: false }
@@ -59,6 +70,10 @@ const messageSchema = new mongoose.Schema(
         attachments: {
             type: [attachmentSchema],
             default: [],
+            validate: {
+                validator: (attachments) => attachments.length <= 5,
+                message: "A message cannot contain more than 5 attachments",
+            },
         },
 
         isRead: {
@@ -109,9 +124,8 @@ const messageSchema = new mongoose.Schema(
     }
 );
 
-// Validate that every new, non-deleted message
-// contains text or an attachment
-messageSchema.pre("validate", async function () {
+// Validate message content and attachment type
+messageSchema.pre("validate", function () {
     if (this.isDeleted) {
         return;
     }
@@ -120,15 +134,56 @@ messageSchema.pre("validate", async function () {
     const hasAttachments = this.attachments?.length > 0;
 
     if (!hasContent && !hasAttachments) {
-        throw new Error(
+        this.invalidate(
+            "content",
             "A message must contain text or an attachment"
+        );
+    }
+
+    if (this.type === "text" && !hasContent) {
+        this.invalidate(
+            "content",
+            "Text messages must contain text"
+        );
+    }
+
+    if (
+        (this.type === "image" || this.type === "file") &&
+        !hasAttachments
+    ) {
+        this.invalidate(
+            "attachments",
+            "Image and file messages must contain an attachment"
+        );
+    }
+
+    if (
+        this.type === "image" &&
+        this.attachments?.some(
+            (attachment) => !attachment.mimeType?.startsWith("image/")
+        )
+    ) {
+        this.invalidate(
+            "attachments",
+            "Image messages can only contain image attachments"
         );
     }
 });
 
-// Index for retrieving conversation messages
+// Indexes for message retrieval
 messageSchema.index({
     conversation: 1,
+    createdAt: -1,
+});
+
+messageSchema.index({
+    receiver: 1,
+    isRead: 1,
+    createdAt: -1,
+});
+
+messageSchema.index({
+    sender: 1,
     createdAt: -1,
 });
 

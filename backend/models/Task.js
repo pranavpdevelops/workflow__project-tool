@@ -14,18 +14,21 @@ const taskSchema = new mongoose.Schema(
             type: String,
             required: [true, "Task description is required"],
             trim: true,
+            maxlength: [5000, "Task description cannot exceed 5000 characters"],
         },
 
         project: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Project",
             required: true,
+            index: true,
         },
 
         assignedTo: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,
+            index: true,
         },
 
         assignedBy: {
@@ -43,6 +46,7 @@ const taskSchema = new mongoose.Schema(
         rejectionReason: {
             type: String,
             trim: true,
+            maxlength: [500, "Rejection reason cannot exceed 500 characters"],
             default: "",
         },
 
@@ -105,17 +109,25 @@ taskSchema.pre("validate", function () {
     }
 });
 
-// Automatically update completion information
+// Maintain completion information
 taskSchema.pre("save", function () {
     if (this.isModified("status")) {
         if (this.status === "completed") {
             this.progress = 100;
-            this.completedAt = new Date();
+
+            if (!this.completedAt) {
+                this.completedAt = new Date();
+            }
         } else {
             this.completedAt = null;
         }
     }
 });
+
+// Query performance indexes
+taskSchema.index({ assignedTo: 1, dueDate: 1 });
+taskSchema.index({ project: 1, createdAt: -1 });
+taskSchema.index({ assignedBy: 1, createdAt: -1 });
 
 const Task = mongoose.model("Task", taskSchema);
 

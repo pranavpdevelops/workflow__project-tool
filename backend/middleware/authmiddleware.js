@@ -5,9 +5,11 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import Session from "../models/Session.js";
 
+const ACTIVITY_UPDATE_INTERVAL = 5 * 60 * 1000;
+
 const protect = async (req, res, next) => {
     try {
-        // 1. Check Authorization header
+        // 1. Read the Authorization header
         const authHeader = req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -17,11 +19,18 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // 2. Extract JWT token
-        const token = authHeader.split(" ")[1];
+        // 2. Extract the JWT
+        const token = authHeader.slice(7).trim();
+
+        if (!token) {
+            return res.status(401).json({
+                success: false,
+                message: "Authentication token is missing.",
+            });
+        }
 
         if (!process.env.JWT_SECRET) {
-            console.error("JWT_SECRET is missing.");
+            console.error("JWT_SECRET is not configured.");
 
             return res.status(500).json({
                 success: false,
@@ -29,13 +38,16 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // 3. Verify JWT
+        // 3. Verify the JWT
         const decoded = jwt.verify(
             token,
-            process.env.JWT_SECRET
+            process.env.JWT_SECRET,
+            {
+                algorithms: ["HS256"],
+            }
         );
 
-        // 4. Check user ID and session ID
+        // 4. Validate user ID and session ID
         if (
             !decoded.id ||
             !decoded.sid ||
@@ -58,14 +70,29 @@ const protect = async (req, res, next) => {
         if (!session) {
             return res.status(401).json({
                 success: false,
-                message: "Session is invalid or has been terminated. Please log in again.",
+                message:
+                    "Session is invalid or has been terminated. Please log in again.",
             });
         }
 
         // 6. Check session expiry
-        if (session.expiresAt <= new Date()) {
-            session.status = "expired";
-            await session.save();
+        if (
+            !session.expiresAt ||
+            session.expiresAt <= new Date()
+        ) {
+            if (session.status === "active") {
+                await Session.updateOne(
+                    {
+                        _id: session._id,
+                        status: "active",
+                    },
+                    {
+                        $set: {
+                            status: "expired",
+                        },
+                    }
+                );
+            }
 
             return res.status(401).json({
                 success: false,
@@ -91,25 +118,38 @@ const protect = async (req, res, next) => {
             });
         }
 
-        // 9. Update last activity time
-        session.lastActivityAt = new Date();
-        await session.save();
+        // 9. Update activity only when five minutes have passed
+        const activityCutoff = new Date(
+            Date.now() - ACTIVITY_UPDATE_INTERVAL
+        );
 
-        // 10. Attach user and session to request
+        await Session.updateOne(
+            {
+                _id: session._id,
+                status: "active",
+                lastActivityAt: { $lte: activityCutoff },
+            },
+            {
+                $set: {
+                    lastActivityAt: new Date(),
+                },
+            }
+        );
+
+        // 10. Attach authenticated user and session
         req.user = user;
         req.session = session;
 
         next();
     } catch (error) {
-        // Handle expired JWT
         if (error.name === "TokenExpiredError") {
             return res.status(401).json({
                 success: false,
-                message: "Authentication token has expired. Please log in again.",
+                message:
+                    "Authentication token has expired. Please log in again.",
             });
         }
 
-        // Handle invalid JWT
         if (error.name === "JsonWebTokenError") {
             return res.status(401).json({
                 success: false,

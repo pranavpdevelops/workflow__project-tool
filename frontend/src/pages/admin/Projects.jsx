@@ -21,6 +21,7 @@ import {
 
 import api from "../../services/api";
 import { useAuth } from "../../context/Authcontext";
+import Alert from "../../components/common/Alert";
 import "./Projects.css";
 
 const initialForm = {
@@ -117,6 +118,9 @@ export default function Projects() {
     const [showModal, setShowModal] = useState(false);
     const [editingProject, setEditingProject] = useState(null);
     const [formData, setFormData] = useState(initialForm);
+
+    // Center-screen Alert state
+    const [alertConfig, setAlertConfig] = useState(null);
 
     // Fetch projects and employees
     const fetchData = async () => {
@@ -350,14 +354,20 @@ export default function Projects() {
         }
     };
 
-    // Delete project
-    const handleDelete = async (project) => {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${project.name}"?`
-        );
+    // Show delete confirmation
+    const handleDelete = (project) => {
+        setAlertConfig({
+            type: "warning",
+            title: "Delete Project?",
+            message: `Are you sure you want to delete "${project.name}"? This action cannot be undone.`,
+            confirmText: "Delete Project",
+            onConfirm: () => performDelete(project),
+        });
+    };
 
-        if (!confirmed) return;
-
+    // Perform project deletion
+    const performDelete = async (project) => {
+        setAlertConfig(null);
         setError("");
         setSuccess("");
 
@@ -368,14 +378,39 @@ export default function Projects() {
                 previous.filter((item) => item._id !== project._id)
             );
 
-            setSuccess("Project deleted successfully.");
+            setAlertConfig({
+                type: "success",
+                title: "Project Deleted",
+                message: `"${project.name}" was deleted successfully.`,
+            });
         } catch (err) {
-            setError(getErrorMessage(err));
+            setAlertConfig({
+                type: "error",
+                title: "Delete Failed",
+                message: getErrorMessage(err),
+            });
         }
     };
 
     return (
         <div className="projects-page">
+
+            {/* Center-screen Alert */}
+            <Alert
+                show={Boolean(alertConfig)}
+                type={alertConfig?.type || "info"}
+                title={alertConfig?.title}
+                message={alertConfig?.message}
+                confirmText={alertConfig?.confirmText || "OK"}
+                onConfirm={alertConfig?.onConfirm}
+                onClose={() => setAlertConfig(null)}
+                onCancel={
+                    alertConfig?.type === "warning"
+                        ? () => setAlertConfig(null)
+                        : undefined
+                }
+                cancelText="Cancel"
+            />
 
             {/* Header */}
             <div className="projects-page-header">
@@ -756,9 +791,7 @@ export default function Projects() {
                                                         return (
                                                             <label
                                                                 key={employeeId}
-                                                                className={`projects-employee-option ${selected
-                                                                        ? "selected"
-                                                                        : ""
+                                                                className={`projects-employee-option ${selected ? "selected" : ""
                                                                     }`}
                                                             >
                                                                 <input

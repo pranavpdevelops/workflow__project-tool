@@ -3,6 +3,7 @@ import express from "express";
 
 import {
     createEmployee,
+    resendEmployeeSetupEmail,
     getEmployees,
     getEmployeeById,
     updateEmployee,
@@ -20,6 +21,9 @@ router.use(protect, authorizeRoles("admin"));
 
 // Create employee
 router.post("/", createEmployee);
+
+// Resend password setup email
+router.post("/:id/resend-setup-email", resendEmployeeSetupEmail);
 
 // Get all employees
 router.get("/", getEmployees);

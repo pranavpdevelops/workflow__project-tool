@@ -832,3 +832,210 @@
         padding: 13px 17px;
     }
 }
+
+/* ========================================
+   EMPLOYEE BUG REPORTS - DARK MODE
+======================================== */
+
+/* Main page and headings */
+
+:root[data-theme="dark"] .employee-bugs-page {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-header h1,
+:root[data-theme="dark"] .employee-bugs-list-header h2,
+:root[data-theme="dark"] .employee-bugs-report-title-row h3,
+:root[data-theme="dark"] .employee-bugs-stat-card strong,
+:root[data-theme="dark"] .employee-bugs-empty h3,
+:root[data-theme="dark"] .employee-bugs-modal-header h2 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-header p,
+:root[data-theme="dark"] .employee-bugs-list-header p,
+:root[data-theme="dark"] .employee-bugs-stat-card span,
+:root[data-theme="dark"] .employee-bugs-description,
+:root[data-theme="dark"] .employee-bugs-meta span,
+:root[data-theme="dark"] .employee-bugs-empty p,
+:root[data-theme="dark"] .employee-bugs-modal-header p {
+    color: var(--wf-muted);
+}
+
+/* Cards and containers */
+
+:root[data-theme="dark"] .employee-bugs-stat-card,
+:root[data-theme="dark"] .employee-bugs-list-card,
+:root[data-theme="dark"] .employee-bugs-modal {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 20px #00000020;
+}
+
+/* Refresh button */
+
+:root[data-theme="dark"] .employee-bugs-refresh {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .employee-bugs-refresh:hover {
+    background: var(--wf-hover);
+}
+
+/* Search and filters */
+
+:root[data-theme="dark"] .employee-bugs-search {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-bugs-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-bugs-filters select,
+:root[data-theme="dark"] .employee-bugs-form-field input,
+:root[data-theme="dark"] .employee-bugs-form-field select,
+:root[data-theme="dark"] .employee-bugs-form-field textarea {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-form-field label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-form-field input::placeholder,
+:root[data-theme="dark"] .employee-bugs-form-field textarea::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-bugs-form-field select:disabled {
+    background: #1e293b;
+    color: var(--wf-muted);
+}
+
+/* Report list */
+
+:root[data-theme="dark"] .employee-bugs-list-header,
+:root[data-theme="dark"] .employee-bugs-report,
+:root[data-theme="dark"] .employee-bugs-update-item {
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-bugs-report-icon,
+:root[data-theme="dark"] .employee-bugs-empty-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Severity and status badges */
+
+:root[data-theme="dark"] .severity-low,
+:root[data-theme="dark"] .status-closed {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .severity-medium {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .severity-high,
+:root[data-theme="dark"] .status-open {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .severity-critical {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .status-in-progress {
+    background: #373064;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .status-resolved {
+    background: #14532d;
+    color: #86efac;
+}
+
+/* Admin notes and employee updates */
+
+:root[data-theme="dark"] .employee-bugs-admin-note,
+:root[data-theme="dark"] .employee-bugs-employee-updates {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-bugs-update-heading {
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .employee-bugs-admin-note p,
+:root[data-theme="dark"] .employee-bugs-update-item p {
+    color: #cbd5e1;
+}
+
+/* Alerts */
+
+:root[data-theme="dark"] .employee-bugs-alert.error {
+    background: #451f27;
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .employee-bugs-alert.success {
+    background: #123c2b;
+    border-color: #166534;
+    color: #86efac;
+}
+
+/* Modal */
+
+:root[data-theme="dark"] .employee-bugs-modal-header,
+:root[data-theme="dark"] .employee-bugs-form-footer {
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-bugs-modal-header button {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-modal-header button:hover {
+    background: var(--wf-hover);
+}
+
+:root[data-theme="dark"] .employee-bugs-form-footer {
+    background: var(--wf-surface);
+}
+
+:root[data-theme="dark"] .employee-bugs-cancel {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-bugs-cancel:hover {
+    background: var(--wf-hover);
+}
+
+/* No projects notice */
+
+:root[data-theme="dark"] .employee-bugs-no-projects {
+    background: #422b16;
+    border-color: #854d0e;
+    color: #fed7aa;
+}

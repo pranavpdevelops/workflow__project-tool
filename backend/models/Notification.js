@@ -7,7 +7,6 @@ const notificationSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: [true, "Notification recipient is required"],
-            index: true,
         },
 
         sender: {
@@ -30,6 +29,7 @@ const notificationSchema = new mongoose.Schema(
                 "bug-reported",
                 "bug-updated",
                 "system",
+                "employee-login",
             ],
             required: [true, "Notification type is required"],
         },
@@ -74,6 +74,21 @@ const notificationSchema = new mongoose.Schema(
             type: String,
             default: "",
             trim: true,
+            maxlength: [500, "Notification link cannot exceed 500 characters"],
+            validate: {
+                validator: function (value) {
+                    if (!value) return true;
+
+                    // Only allow internal application paths.
+                    return (
+                        value.startsWith("/") &&
+                        !value.startsWith("//") &&
+                        !value.includes("\\") &&
+                        !/[\r\n]/.test(value)
+                    );
+                },
+                message: "Notification link must be a safe internal path",
+            },
         },
     },
     {
@@ -81,7 +96,10 @@ const notificationSchema = new mongoose.Schema(
     }
 );
 
-// Automatically maintain readAt
+// ========================================
+// MAINTAIN READ TIMESTAMP
+// ========================================
+
 notificationSchema.pre("save", function () {
     if (this.isModified("isRead")) {
         if (this.isRead) {
@@ -92,11 +110,25 @@ notificationSchema.pre("save", function () {
     }
 });
 
-// Index for retrieving a user's newest notifications
+// ========================================
+// PERFORMANCE INDEXES
+// ========================================
+
+// Retrieve a user's newest notifications.
 notificationSchema.index({
     recipient: 1,
     createdAt: -1,
 });
+
+// Quickly retrieve unread notifications for a user.
+notificationSchema.index({
+    recipient: 1,
+    isRead: 1,
+});
+
+// ========================================
+// MODEL
+// ========================================
 
 const Notification = mongoose.model(
     "Notification",

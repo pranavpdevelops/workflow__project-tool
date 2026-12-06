@@ -7,7 +7,6 @@ const activitySchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             required: true,
-            index: true,
         },
 
         action: {
@@ -38,6 +37,8 @@ const activitySchema = new mongoose.Schema(
                 "user-logout",
 
                 "other",
+
+                "employee-setup-email-resent",
             ],
             required: true,
         },
@@ -46,7 +47,10 @@ const activitySchema = new mongoose.Schema(
             type: String,
             required: true,
             trim: true,
-            maxlength: [500, "Activity description cannot exceed 500 characters"],
+            maxlength: [
+                500,
+                "Activity description cannot exceed 500 characters",
+            ],
         },
 
         entityType: {
@@ -77,6 +81,7 @@ const activitySchema = new mongoose.Schema(
             type: String,
             default: "",
             trim: true,
+            maxlength: 45,
         },
     },
     {
@@ -96,12 +101,6 @@ activitySchema.index({
     entityId: 1,
     createdAt: -1,
 });
-
-// Automatically remove old activity logs after one year
-activitySchema.index(
-    { createdAt: 1 },
-    { expireAfterSeconds: 60 * 60 * 24 * 365 }
-);
 
 const Activity = mongoose.model("Activity", activitySchema);
 

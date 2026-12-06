@@ -419,3 +419,89 @@
         display: none;
     }
 }
+
+/* ========================================
+   EMPLOYEE DASHBOARD - DARK MODE
+======================================== */
+
+:root[data-theme="dark"] .employee-dashboard {
+    color: var(--wf-text);
+}
+
+/* Heading */
+
+:root[data-theme="dark"] .employee-dashboard-heading h1,
+:root[data-theme="dark"] .employee-dashboard-section-header h2,
+:root[data-theme="dark"] .employee-dashboard-stat h2,
+:root[data-theme="dark"] .employee-dashboard-task-info strong,
+:root[data-theme="dark"] .employee-dashboard-empty h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .employee-dashboard-heading p,
+:root[data-theme="dark"] .employee-dashboard-stat span,
+:root[data-theme="dark"] .employee-dashboard-section-header p,
+:root[data-theme="dark"] .employee-dashboard-task-info span,
+:root[data-theme="dark"] .employee-dashboard-task-date,
+:root[data-theme="dark"] .employee-dashboard-task-progress span,
+:root[data-theme="dark"] .employee-dashboard-loading,
+:root[data-theme="dark"] .employee-dashboard-empty,
+:root[data-theme="dark"] .employee-dashboard-empty p {
+    color: var(--wf-muted);
+}
+
+/* Stat cards */
+
+:root[data-theme="dark"] .employee-dashboard-stat,
+:root[data-theme="dark"] .employee-dashboard-tasks {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 20px #00000020;
+}
+
+/* Stat icons */
+
+:root[data-theme="dark"] .employee-stat-blue .employee-dashboard-stat-icon,
+:root[data-theme="dark"] .employee-dashboard-task-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .employee-stat-orange .employee-dashboard-stat-icon {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .employee-stat-green .employee-dashboard-stat-icon {
+    background: #134e4a;
+    color: #5eead4;
+}
+
+:root[data-theme="dark"] .employee-stat-purple .employee-dashboard-stat-icon {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+/* Task section */
+
+:root[data-theme="dark"] .employee-dashboard-section-header,
+:root[data-theme="dark"] .employee-dashboard-task-row {
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .employee-dashboard-task-progress span {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .employee-dashboard-progress-track {
+    background: #334155;
+}
+
+/* Error */
+
+:root[data-theme="dark"] .employee-dashboard-error {
+    background: #451f27;
+    color: #fca5a5;
+}
+
+/* Welcome banner intentionally remains blue */

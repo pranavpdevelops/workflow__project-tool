@@ -2,20 +2,41 @@
 import mongoose from "mongoose";
 import Notification from "../models/Notification.js";
 
-// Get logged-in user's notifications
+// ========================================
+// AUTHENTICATED USER VALIDATION
+// ========================================
+
+const isValidUserId = (userId) => {
+    return mongoose.isValidObjectId(userId);
+};
+
+// ========================================
+// GET LOGGED-IN USER'S NOTIFICATIONS
+// ========================================
+
 export const getNotifications = async (req, res, next) => {
     try {
+        const userId = req.user?._id;
+
+        if (!isValidUserId(userId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authenticated user",
+            });
+        }
+
         const notifications = await Notification.find({
-            recipient: req.user._id,
+            recipient: userId,
         })
             .populate("sender", "name email")
             .populate("relatedTask", "title status")
             .populate("relatedProject", "name projectCode")
             .sort({ createdAt: -1 })
-            .limit(100);
+            .limit(100)
+            .lean();
 
         const unreadCount = await Notification.countDocuments({
-            recipient: req.user._id,
+            recipient: userId,
             isRead: false,
         });
 
@@ -30,11 +51,23 @@ export const getNotifications = async (req, res, next) => {
     }
 };
 
-// Get unread notification count
+// ========================================
+// GET UNREAD NOTIFICATION COUNT
+// ========================================
+
 export const getUnreadCount = async (req, res, next) => {
     try {
+        const userId = req.user?._id;
+
+        if (!isValidUserId(userId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authenticated user",
+            });
+        }
+
         const unreadCount = await Notification.countDocuments({
-            recipient: req.user._id,
+            recipient: userId,
             isRead: false,
         });
 
@@ -47,14 +80,25 @@ export const getUnreadCount = async (req, res, next) => {
     }
 };
 
-// Mark one notification as read
+// ========================================
+// MARK ONE NOTIFICATION AS READ
+// ========================================
+
 export const markNotificationAsRead = async (
     req,
     res,
     next
 ) => {
     try {
+        const userId = req.user?._id;
         const { id } = req.params;
+
+        if (!isValidUserId(userId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authenticated user",
+            });
+        }
 
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
@@ -63,10 +107,22 @@ export const markNotificationAsRead = async (
             });
         }
 
-        const notification = await Notification.findOne({
-            _id: id,
-            recipient: req.user._id,
-        });
+        const notification = await Notification.findOneAndUpdate(
+            {
+                _id: id,
+                recipient: userId,
+            },
+            {
+                $set: {
+                    isRead: true,
+                    readAt: new Date(),
+                },
+            },
+            {
+                new: true,
+                runValidators: true,
+            }
+        );
 
         if (!notification) {
             return res.status(404).json({
@@ -74,10 +130,6 @@ export const markNotificationAsRead = async (
                 message: "Notification not found",
             });
         }
-
-        notification.isRead = true;
-
-        await notification.save();
 
         return res.status(200).json({
             success: true,
@@ -89,22 +141,36 @@ export const markNotificationAsRead = async (
     }
 };
 
-// Mark all notifications as read
+// ========================================
+// MARK ALL NOTIFICATIONS AS READ
+// ========================================
+
 export const markAllNotificationsAsRead = async (
     req,
     res,
     next
 ) => {
     try {
+        const userId = req.user?._id;
+
+        if (!isValidUserId(userId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authenticated user",
+            });
+        }
+
+        const readAt = new Date();
+
         const result = await Notification.updateMany(
             {
-                recipient: req.user._id,
+                recipient: userId,
                 isRead: false,
             },
             {
                 $set: {
                     isRead: true,
-                    readAt: new Date(),
+                    readAt,
                 },
             }
         );
@@ -119,14 +185,25 @@ export const markAllNotificationsAsRead = async (
     }
 };
 
-// Delete one notification
+// ========================================
+// DELETE ONE NOTIFICATION
+// ========================================
+
 export const deleteNotification = async (
     req,
     res,
     next
 ) => {
     try {
+        const userId = req.user?._id;
         const { id } = req.params;
+
+        if (!isValidUserId(userId)) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid authenticated user",
+            });
+        }
 
         if (!mongoose.isValidObjectId(id)) {
             return res.status(400).json({
@@ -137,7 +214,7 @@ export const deleteNotification = async (
 
         const notification = await Notification.findOneAndDelete({
             _id: id,
-            recipient: req.user._id,
+            recipient: userId,
         });
 
         if (!notification) {

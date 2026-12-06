@@ -1,6 +1,7 @@
 
 import {
     createContext,
+    useCallback,
     useContext,
     useEffect,
     useState,
@@ -14,14 +15,22 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Check existing login when application starts
-    const fetchCurrentUser = async () => {
+    // Clear local authentication state
+    const clearAuthSession = useCallback(() => {
+        localStorage.removeItem("workflow_token");
+        localStorage.removeItem("workflow_user");
+
+        setUser(null);
+    }, []);
+
+    // Fetch currently logged-in user
+    const fetchCurrentUser = useCallback(async () => {
         const token = localStorage.getItem("workflow_token");
 
         if (!token) {
             setUser(null);
             setLoading(false);
-            return;
+            return null;
         }
 
         try {
@@ -38,46 +47,96 @@ export function AuthProvider({ children }) {
             }
 
             setUser(currentUser);
-        } catch (error) {
-            console.error("Authentication check failed:", error);
 
-            localStorage.removeItem("workflow_token");
-            setUser(null);
+            return currentUser;
+        } catch (error) {
+            console.error(
+                "Failed to fetch current user:",
+                error.message
+            );
+
+            clearAuthSession();
+
+            return null;
+        } finally {
+            setLoading(false);
+        }
+    }, [clearAuthSession]);
+
+    useEffect(() => {
+        fetchCurrentUser();
+    }, [fetchCurrentUser]);
+
+    // Login
+    const login = async (email, password) => {
+        setLoading(true);
+
+        try {
+            const response = await authService.login({
+                email,
+                password,
+            });
+
+            const token =
+                response.token ||
+                response.data?.token;
+
+            const loggedInUser =
+                response.user ||
+                response.data?.user;
+
+            if (!token || !loggedInUser) {
+                throw new Error("Invalid login response");
+            }
+
+            localStorage.setItem("workflow_token", token);
+            setUser(loggedInUser);
+
+            return loggedInUser;
+        } catch (error) {
+            clearAuthSession();
+            throw error;
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => {
-        fetchCurrentUser();
-    }, []);
+    // Update user profile
+    const updateUserProfile = async (profileData) => {
+        const response = await authService.updateProfile(
+            profileData
+        );
 
-    // Login
-    const login = async (email, password) => {
-        const response = await authService.login({
-            email,
-            password,
-        });
-
-        const token =
-            response.token ||
-            response.data?.token;
-
-        const loggedInUser =
+        const updatedUser =
             response.user ||
             response.data?.user;
 
-        if (!token || !loggedInUser) {
+        if (!updatedUser) {
+            throw new Error("Invalid profile update response");
+        }
+
+        setUser(updatedUser);
+
+        return updatedUser;
+    };
+
+    // Change current user's password
+    const changePassword = async (passwordData) => {
+        const response = await authService.changePassword(
+            passwordData
+        );
+
+        if (!response.success) {
             throw new Error(
-                response.message || "Invalid login response from server"
+                response.message || "Password change failed."
             );
         }
 
-        localStorage.setItem("workflow_token", token);
+        // Backend has already revoked all active sessions.
+        // Clear local authentication without another API request.
+        clearAuthSession();
 
-        setUser(loggedInUser);
-
-        return loggedInUser;
+        return response;
     };
 
     // Logout
@@ -85,10 +144,12 @@ export function AuthProvider({ children }) {
         try {
             await authService.logout();
         } catch (error) {
-            console.error("Logout request failed:", error);
+            console.error(
+                "Logout API error:",
+                error.message
+            );
         } finally {
-            localStorage.removeItem("workflow_token");
-            setUser(null);
+            clearAuthSession();
         }
     };
 
@@ -99,6 +160,9 @@ export function AuthProvider({ children }) {
         login,
         logout,
         fetchCurrentUser,
+        updateUserProfile,
+        changePassword,
+        clearAuthSession,
     };
 
     return (
@@ -108,7 +172,6 @@ export function AuthProvider({ children }) {
     );
 }
 
-// Custom authentication hook
 export function useAuth() {
     const context = useContext(AuthContext);
 

@@ -3,9 +3,12 @@ import {
     Menu,
     LogOut,
     ChevronDown,
+    Sun,
+    Moon,
 } from "lucide-react";
 
 import NotificationBell from "../notifications/NotificationBell";
+import { useTheme } from "../../context/ThemeContext";
 
 function Topbar({
     user,
@@ -15,6 +18,8 @@ function Topbar({
     pageTitle,
     sidebarOpen = false,
 }) {
+    const { theme, toggleTheme } = useTheme();
+
     const displayName =
         user?.name ||
         user?.fullName ||
@@ -28,6 +33,8 @@ function Topbar({
         .map((word) => word[0])
         .join("")
         .toUpperCase();
+
+    const isDark = theme === "dark";
 
     return (
         <header className="wf-topbar">
@@ -66,6 +73,21 @@ function Topbar({
                         year: "numeric",
                     })}
                 </div>
+
+                {/* Theme Toggle */}
+                <button
+                    type="button"
+                    className="wf-theme-toggle"
+                    onClick={toggleTheme}
+                    title={`Switch to ${isDark ? "light" : "dark"} mode`}
+                    aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+                >
+                    {isDark ? (
+                        <Sun size={19} />
+                    ) : (
+                        <Moon size={19} />
+                    )}
+                </button>
 
                 {/* Notifications */}
                 <NotificationBell />

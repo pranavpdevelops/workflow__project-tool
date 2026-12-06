@@ -564,3 +564,110 @@
         font-size: 8px;
     }
 }
+
+/* ========================================
+   ADMIN DASHBOARD - DARK MODE
+======================================== */
+
+:root[data-theme="dark"] .ad-error {
+    color: #fca5a5;
+    background: #451f27;
+    border-color: #7f303b;
+}
+
+/* Stat cards */
+
+:root[data-theme="dark"] .ad-stat-card,
+:root[data-theme="dark"] .ad-mini-stat,
+:root[data-theme="dark"] .ad-panel {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 18px #00000020;
+}
+
+:root[data-theme="dark"] .ad-stat-value,
+:root[data-theme="dark"] .ad-mini-stat strong,
+:root[data-theme="dark"] .ad-panel-heading h3,
+:root[data-theme="dark"] .ad-donut-center strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .ad-stat-card h3,
+:root[data-theme="dark"] .ad-activity-content strong,
+:root[data-theme="dark"] .ad-legend-item strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .ad-stat-decoration,
+:root[data-theme="dark"] .ad-stat-card p,
+:root[data-theme="dark"] .ad-mini-stat span,
+:root[data-theme="dark"] .ad-panel-eyebrow,
+:root[data-theme="dark"] .ad-donut-center span,
+:root[data-theme="dark"] .ad-legend-item,
+:root[data-theme="dark"] .ad-empty-chart p,
+:root[data-theme="dark"] .ad-activity-content span,
+:root[data-theme="dark"] .ad-activity-item time,
+:root[data-theme="dark"] .ad-dashboard-note,
+:root[data-theme="dark"] .ad-loading {
+    color: var(--wf-muted);
+}
+
+/* Chart panel */
+
+:root[data-theme="dark"] .ad-panel-tag {
+    color: #bfdbfe;
+    background: #1e3a5f;
+}
+
+/* Activity */
+
+:root[data-theme="dark"] .ad-activity-item {
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .ad-activity-icon {
+    color: #93c5fd;
+    background: #1e3a5f;
+}
+
+/* Stat icon backgrounds */
+
+:root[data-theme="dark"] .ad-stat-card.blue .ad-stat-icon,
+:root[data-theme="dark"] .ad-mini-icon.progress {
+    color: #93c5fd;
+    background: #1e3a5f;
+}
+
+:root[data-theme="dark"] .ad-stat-card.teal {
+    color: #5eead4;
+}
+
+:root[data-theme="dark"] .ad-stat-card.teal .ad-stat-icon {
+    color: #5eead4;
+    background: #134e4a;
+}
+
+:root[data-theme="dark"] .ad-stat-card.purple .ad-stat-icon {
+    color: #c4b5fd;
+    background: #312e61;
+}
+
+:root[data-theme="dark"] .ad-stat-card.orange .ad-stat-icon,
+:root[data-theme="dark"] .ad-mini-icon.pending {
+    color: #fdba74;
+    background: #713f12;
+}
+
+:root[data-theme="dark"] .ad-mini-icon.overdue {
+    color: #fda4af;
+    background: #4c1d2a;
+}
+
+/* Loading spinner */
+
+:root[data-theme="dark"] .ad-spinner {
+    border-color: #334155;
+    border-top-color: #60a5fa;
+}
+
+/* Welcome banner remains colorful in both themes */

@@ -1361,3 +1361,397 @@
         padding: 12px;
     }
 }
+
+/* =========================================
+   WORKFLOW - TASK MANAGEMENT DARK THEME
+========================================= */
+
+:root[data-theme="dark"] .tasks-page {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-page-header h1,
+:root[data-theme="dark"] .tasks-stat-card h2,
+:root[data-theme="dark"] .tasks-content-header h2,
+:root[data-theme="dark"] .tasks-table-title strong,
+:root[data-theme="dark"] .tasks-empty h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-page-header p,
+:root[data-theme="dark"] .tasks-stat-card span,
+:root[data-theme="dark"] .tasks-content-header p,
+:root[data-theme="dark"] .tasks-loading,
+:root[data-theme="dark"] .tasks-empty,
+:root[data-theme="dark"] .tasks-empty p,
+:root[data-theme="dark"] .tasks-footer {
+    color: var(--wf-muted);
+}
+
+/* Statistics and content cards */
+
+:root[data-theme="dark"] .tasks-stat-card,
+:root[data-theme="dark"] .tasks-content-card {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 5px 20px #00000020;
+}
+
+:root[data-theme="dark"] .tasks-content-header,
+:root[data-theme="dark"] .tasks-footer {
+    border-color: var(--wf-border);
+}
+
+/* Search and filters */
+
+:root[data-theme="dark"] .tasks-search,
+:root[data-theme="dark"] .tasks-filter,
+:root[data-theme="dark"] .tasks-refresh {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .tasks-search:focus-within {
+    background: var(--wf-surface);
+}
+
+:root[data-theme="dark"] .tasks-refresh:hover {
+    background: var(--wf-hover);
+    border-color: var(--wf-primary);
+    color: #93c5fd;
+}
+
+/* List table */
+
+:root[data-theme="dark"] .tasks-table th {
+    background: #1e293b;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .tasks-table td {
+    color: #cbd5e1;
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .tasks-table tbody tr:hover {
+    background: #1e293b;
+}
+
+:root[data-theme="dark"] .tasks-table-title span,
+:root[data-theme="dark"] .tasks-table-detail svg {
+    color: var(--wf-muted);
+}
+
+/* Priority badges */
+
+:root[data-theme="dark"] .priority-low {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .priority-medium {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .priority-high {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .priority-critical {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Status badges */
+
+:root[data-theme="dark"] .status-todo {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .status-in-progress {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .status-in-review {
+    background: #373064;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .status-completed {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .status-blocked {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Acceptance badges */
+
+:root[data-theme="dark"] .acceptance-pending {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .acceptance-accepted {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .acceptance-rejected {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Progress */
+
+:root[data-theme="dark"] .tasks-progress-track {
+    background: #334155;
+}
+
+:root[data-theme="dark"] .tasks-progress-cell span {
+    color: #cbd5e1;
+}
+
+/* Row actions */
+
+:root[data-theme="dark"] .tasks-row-actions button {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .tasks-row-actions button:hover {
+    background: #27466e;
+}
+
+:root[data-theme="dark"] .tasks-row-actions .tasks-delete-button {
+    background: #451f27;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tasks-row-actions .tasks-delete-button:hover {
+    background: #7f1d1d;
+}
+
+/* Alerts */
+
+:root[data-theme="dark"] .tasks-alert-error,
+:root[data-theme="dark"] .tasks-modal-error {
+    background: #451f27;
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tasks-alert-success {
+    background: #123c2b;
+    border-color: #166534;
+    color: #86efac;
+}
+
+/* Task modal */
+
+:root[data-theme="dark"] .tasks-modal {
+    background: var(--wf-surface);
+}
+
+:root[data-theme="dark"] .tasks-modal-scroll {
+    scrollbar-color: #64748b transparent;
+}
+
+:root[data-theme="dark"] .tasks-form-group label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-form-group input,
+:root[data-theme="dark"] .tasks-form-group select,
+:root[data-theme="dark"] .tasks-form-group textarea {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-form-group input::placeholder,
+:root[data-theme="dark"] .tasks-form-group textarea::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .tasks-form-group input:focus,
+:root[data-theme="dark"] .tasks-form-group select:focus,
+:root[data-theme="dark"] .tasks-form-group textarea:focus {
+    background: var(--wf-surface);
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px #1e3a5f;
+}
+
+:root[data-theme="dark"] .tasks-acceptance-note {
+    background: #1e3a5f;
+    border-color: #1d4ed8;
+    color: #bfdbfe;
+}
+
+:root[data-theme="dark"] .tasks-modal-footer {
+    background: var(--wf-surface);
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .tasks-cancel-button {
+    background: #334155;
+    border-color: var(--wf-border);
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .tasks-cancel-button:hover {
+    background: #475569;
+}
+
+/* Rejection reason and reassignment */
+
+:root[data-theme="dark"] .tasks-rejection-reason {
+    background: #451f27;
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .tasks-rejection-reason span {
+    color: #fecaca;
+}
+
+:root[data-theme="dark"] .tasks-reassign-button {
+    background: #1e3a5f;
+    border-color: #1d4ed8;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .tasks-reassign-button:hover:not(:disabled) {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .tasks-reassign-other {
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .tasks-reassign-other label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-reassign-other select {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .tasks-reassign-other-button {
+    background: #134e4a;
+    border-color: #0f766e;
+    color: #5eead4;
+}
+
+/* List / Kanban toggle */
+
+:root[data-theme="dark"] .tasks-view-toggle {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .tasks-view-toggle button {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .tasks-view-toggle button.active {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+/* Kanban board */
+
+:root[data-theme="dark"] .kanban-column {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .kanban-column-over {
+    background: #1e3a5f;
+    border-color: #3b82f6;
+}
+
+:root[data-theme="dark"] .kanban-column-header h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .kanban-task-count {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .kanban-empty {
+    border-color: #475569;
+    color: var(--wf-muted);
+}
+
+/* Kanban task cards */
+
+:root[data-theme="dark"] .kanban-task-card {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 3px 10px #00000020;
+}
+
+:root[data-theme="dark"] .kanban-task-card:hover {
+    box-shadow: 0 8px 20px #00000040;
+}
+
+:root[data-theme="dark"] .kanban-task-card h4 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .kanban-task-description,
+:root[data-theme="dark"] .kanban-task-detail {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .kanban-task-detail svg {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .kanban-drag-handle {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+/* Kanban progress */
+
+:root[data-theme="dark"] .kanban-progress-label {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .kanban-progress-track {
+    background: #334155;
+}
+
+/* Kanban edit button */
+
+:root[data-theme="dark"] .kanban-edit-button {
+    background: #1e3a5f;
+    border-color: #1d4ed8;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .kanban-edit-button:hover {
+    background: #2563eb;
+    color: #ffffff;
+}

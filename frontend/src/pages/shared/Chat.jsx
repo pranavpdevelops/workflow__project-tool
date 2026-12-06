@@ -24,6 +24,7 @@ import {
 
 import api from "../../services/api";
 import { useAuth } from "../../context/Authcontext";
+import Alert from "../../components/common/Alert";
 import "./Chat.css";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -105,6 +106,9 @@ function Chat() {
     const [uploadProgress, setUploadProgress] = useState(0);
     const [attachmentUrls, setAttachmentUrls] = useState({});
     const [error, setError] = useState("");
+
+    // Custom center-screen alert state
+    const [alertConfig, setAlertConfig] = useState(null);
 
     const socketRef = useRef(null);
     const bottomRef = useRef(null);
@@ -276,19 +280,36 @@ function Chat() {
     useEffect(() => {
         const token = localStorage.getItem("workflow_token");
 
-        if (!token) return;
+        if (!token) {
+            console.warn("Chat socket: No authentication token found.");
+            return;
+        }
 
         const socket = io(getSocketUrl(), {
             auth: { token },
-            transports: ["websocket", "polling"],
+            transports: ["polling", "websocket"],
+            upgrade: true,
+            reconnection: true,
+            reconnectionAttempts: 5,
+            reconnectionDelay: 1000,
+            timeout: 20000,
         });
 
         socketRef.current = socket;
+
+        socket.on("connect", () => {
+            console.log("Chat socket connected:", socket.id);
+        });
 
         socket.on("connect_error", (err) => {
             console.error("Chat socket connection error:", err.message);
         });
 
+        socket.on("disconnect", (reason) => {
+            console.log("Chat socket disconnected:", reason);
+        });
+
+        // Receive new messages.
         socket.on("new_message", (newMessage) => {
             const conversationId = getId(newMessage?.conversation);
 
@@ -305,7 +326,7 @@ function Chat() {
             fetchConversations();
         });
 
-        // Update both chat screens when a message is deleted for everyone
+        // Handle deleted messages.
         socket.on("message_deleted", (payload) => {
             const conversationId = getId(payload?.conversationId);
             const deletedMessage = payload?.message;
@@ -326,7 +347,7 @@ function Chat() {
             fetchConversations();
         });
 
-        // Clear the visible history for both participants in real time
+        // Handle cleared conversations.
         socket.on("chat_cleared", (payload) => {
             const conversationId = getId(payload?.conversationId);
 
@@ -375,7 +396,7 @@ function Chat() {
         };
     }, [activeConversation, fetchMessages]);
 
-    // Load image attachments through the authenticated API.
+    // Load image attachments through authenticated API.
     useEffect(() => {
         let cancelled = false;
         const createdUrls = [];
@@ -444,7 +465,7 @@ function Chat() {
         };
     }, [messages]);
 
-    // Scroll to the latest message.
+    // Scroll to latest message.
     useEffect(() => {
         bottomRef.current?.scrollIntoView({
             behavior: "smooth",
@@ -558,23 +579,54 @@ function Chat() {
         }
     };
 
-    // Delete one of your messages for both participants
-    const handleDeleteMessage = async (message) => {
+    // Show confirmation before deleting a message.
+    const handleDeleteMessage = (message) => {
+        const messageId = getId(message);
+
+        if (!messageId || deletingMessageId) return;
+
+        if (!isMyMessage(message)) {
+            setAlertConfig({
+                type: "error",
+                title: "Delete Not Allowed",
+                message: "You can only delete your own messages.",
+            });
+            return;
+        }
+
+        setAlertConfig({
+            type: "warning",
+            title: "Delete Message?",
+            message:
+                "Are you sure you want to delete this message for everyone? Any attached image or file will also be deleted.",
+            confirmText: "Delete Message",
+            action: "delete-message",
+            messageData: message,
+        });
+    };
+
+    // Show confirmation before clearing the chat.
+    const handleClearChat = () => {
+        if (!getId(activeConversation) || clearingChat) return;
+
+        if (messages.length === 0) return;
+
+        setAlertConfig({
+            type: "warning",
+            title: "Clear Entire Chat?",
+            message:
+                "This will delete all messages, images, and files for both participants. This action cannot be undone.",
+            confirmText: "Clear Chat",
+            action: "clear-chat",
+        });
+    };
+
+    // Perform message deletion after confirmation.
+    const performDeleteMessage = async (message) => {
         const conversationId = getId(activeConversation);
         const messageId = getId(message);
 
         if (!conversationId || !messageId || deletingMessageId) return;
-
-        if (!isMyMessage(message)) {
-            setError("You can only delete your own messages.");
-            return;
-        }
-
-        const confirmed = window.confirm(
-            "Delete this message for everyone? Any attached image or file will also be deleted."
-        );
-
-        if (!confirmed) return;
 
         try {
             setDeletingMessageId(messageId);
@@ -609,27 +661,30 @@ function Chat() {
             }
 
             await fetchConversations();
+
+            setAlertConfig({
+                type: "success",
+                title: "Message Deleted",
+                message: "Your message has been deleted for everyone.",
+            });
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                "Unable to delete this message."
-            );
+            setAlertConfig({
+                type: "error",
+                title: "Delete Failed",
+                message:
+                    err.response?.data?.message ||
+                    "Unable to delete this message. Please try again.",
+            });
         } finally {
             setDeletingMessageId("");
         }
     };
 
-    // Clear all messages and attachments for both participants
-    const handleClearChat = async () => {
+    // Perform chat clearing after confirmation.
+    const performClearChat = async () => {
         const conversationId = getId(activeConversation);
 
         if (!conversationId || clearingChat) return;
-
-        const confirmed = window.confirm(
-            "Clear this entire conversation for both participants? All messages, images, and files will be deleted. This cannot be undone."
-        );
-
-        if (!confirmed) return;
 
         try {
             setClearingChat(true);
@@ -641,14 +696,39 @@ function Chat() {
 
             setMessages([]);
             setAttachmentUrls({});
+
             await fetchConversations();
+
+            setAlertConfig({
+                type: "success",
+                title: "Chat Cleared",
+                message:
+                    "The conversation has been cleared for both participants.",
+            });
         } catch (err) {
-            setError(
-                err.response?.data?.message ||
-                "Unable to clear this conversation."
-            );
+            setAlertConfig({
+                type: "error",
+                title: "Unable to Clear Chat",
+                message:
+                    err.response?.data?.message ||
+                    "Unable to clear this conversation. Please try again.",
+            });
         } finally {
             setClearingChat(false);
+        }
+    };
+
+    // Handle Alert confirmation.
+    const handleAlertConfirm = async () => {
+        const action = alertConfig?.action;
+        const message = alertConfig?.messageData;
+
+        setAlertConfig(null);
+
+        if (action === "delete-message") {
+            await performDeleteMessage(message);
+        } else if (action === "clear-chat") {
+            await performClearChat();
         }
     };
 
@@ -663,7 +743,6 @@ function Chat() {
     const handleFileSelected = async (event) => {
         const file = event.target.files?.[0];
 
-        // Reset the input so the same file can be selected again.
         event.target.value = "";
 
         if (!file) return;
@@ -733,7 +812,7 @@ function Chat() {
         }
     };
 
-    // Download attachment through the authenticated API.
+    // Download attachment through authenticated API.
     const handleDownloadAttachment = async (attachment) => {
         const filename = getAttachmentFilename(attachment?.url);
 
@@ -886,6 +965,27 @@ function Chat() {
 
     return (
         <div className="wf-chat-page">
+            {/* Reusable center-screen Alert */}
+            <Alert
+                show={Boolean(alertConfig)}
+                type={alertConfig?.type || "info"}
+                title={alertConfig?.title}
+                message={alertConfig?.message}
+                confirmText={alertConfig?.confirmText || "OK"}
+                cancelText="Cancel"
+                onConfirm={
+                    alertConfig?.action
+                        ? handleAlertConfirm
+                        : () => setAlertConfig(null)
+                }
+                onCancel={
+                    alertConfig?.action
+                        ? () => setAlertConfig(null)
+                        : undefined
+                }
+                onClose={() => setAlertConfig(null)}
+            />
+
             <div className="wf-chat-heading">
                 <div>
                     <span>COMMUNICATION</span>
@@ -1014,8 +1114,7 @@ function Chat() {
                                     <button
                                         type="button"
                                         key={getId(conversation)}
-                                        className={`wf-chat-conversation ${active ? "active" : ""
-                                            }`}
+                                        className={`wf-chat-conversation ${active ? "active" : ""}`}
                                         onClick={() =>
                                             setActiveConversation(conversation)
                                         }
@@ -1083,7 +1182,10 @@ function Chat() {
                                     ) : (
                                         <Trash2 size={16} />
                                     )}
-                                    <span>{clearingChat ? "Clearing..." : "Clear Chat"}</span>
+
+                                    <span>
+                                        {clearingChat ? "Clearing..." : "Clear Chat"}
+                                    </span>
                                 </button>
                             </div>
 
@@ -1104,15 +1206,11 @@ function Chat() {
                                     messages.map((message) => (
                                         <div
                                             key={getId(message)}
-                                            className={`wf-chat-message-row ${isMyMessage(message)
-                                                ? "mine"
-                                                : "theirs"
-                                                }`}
+                                            className={`wf-chat-message-row ${isMyMessage(message) ? "mine" : "theirs"}`}
                                         >
                                             <div className="wf-chat-message-content">
                                                 <div
-                                                    className={`wf-chat-message-bubble ${message.isDeleted ? "deleted" : ""
-                                                        }`}
+                                                    className={`wf-chat-message-bubble ${message.isDeleted ? "deleted" : ""}`}
                                                 >
                                                     {message.isDeleted ? (
                                                         <p className="wf-chat-deleted-text">

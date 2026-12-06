@@ -12,7 +12,8 @@ import {
     BriefcaseBusiness,
     X,
     Sparkles,
-    ShieldCheck,
+    ShieldCheck, Bot,
+    BugPlay
 } from "lucide-react";
 
 const adminMenu = [
@@ -23,6 +24,7 @@ const adminMenu = [
     { name: "Bug Reports", path: "/admin/bugs", icon: Bug },
     { name: "Messages", path: "/admin/chat", icon: MessageSquare },
     { name: "Activity & Sessions", path: "/admin/activity-logs", icon: ShieldCheck },
+    { name: "AI Assistant", path: "/admin/ai-assistant", icon: Bot },
 ];
 
 const employeeMenu = [
@@ -30,8 +32,9 @@ const employeeMenu = [
     { name: "My Projects", path: "/employee/projects", icon: FolderKanban },
     { name: "My Tasks", path: "/employee/tasks", icon: ClipboardList },
     { name: "Bug Reports", path: "/employee/bugs", icon: Bug },
-    { name: "Assigned Bugs", path: "/employee/assigned-bugs", icon: Bug },
+    { name: "Assigned Bugs", path: "/employee/assigned-bugs", icon: BugPlay },
     { name: "Messages", path: "/employee/chat", icon: MessageSquare },
+    { name: "AI Assistant", path: "/employee/ai-assistant", icon: Bot },
 ];
 
 function Sidebar({ role, open, onClose }) {

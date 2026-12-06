@@ -1185,3 +1185,423 @@
         align-items: flex-start;
     }
 }
+
+/* =========================================
+   ADMIN BUG REPORTS - DARK THEME
+========================================= */
+
+/* Page and header */
+
+:root[data-theme="dark"] .admin-bugs-page {
+    background: var(--wf-background);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bugs-header h1,
+:root[data-theme="dark"] .admin-bugs-section-heading h2,
+:root[data-theme="dark"] .admin-bug-title-wrap h3,
+:root[data-theme="dark"] .admin-bug-stat-card>strong,
+:root[data-theme="dark"] .admin-bugs-empty h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bugs-header p,
+:root[data-theme="dark"] .admin-bugs-section-heading p,
+:root[data-theme="dark"] .admin-bugs-total-label,
+:root[data-theme="dark"] .admin-bugs-result-count {
+    color: var(--wf-muted);
+}
+
+/* Refresh */
+
+:root[data-theme="dark"] .admin-bugs-refresh {
+    background: #1e3a5f;
+    border-color: #1e40af;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .admin-bugs-refresh:hover:not(:disabled) {
+    background: #1e40af;
+}
+
+/* Alerts */
+
+:root[data-theme="dark"] .admin-bugs-alert.error {
+    background: #451f27;
+    border-color: #7f303b;
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .admin-bugs-alert.success {
+    background: #123c2b;
+    border-color: #166534;
+    color: #86efac;
+}
+
+/* Statistics */
+
+:root[data-theme="dark"] .admin-bug-stat-card {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 3px 12px #00000020;
+}
+
+:root[data-theme="dark"] .admin-bug-stat-card:hover {
+    box-shadow: 0 8px 20px #00000035;
+}
+
+:root[data-theme="dark"] .admin-bug-stat-top>span,
+:root[data-theme="dark"] .admin-bug-stat-card>small {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bug-stat-icon.blue {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .admin-bug-stat-icon.orange {
+    background: #713f12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .admin-bug-stat-icon.purple {
+    background: #312e61;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .admin-bug-stat-icon.green {
+    background: #14532d;
+    color: #86efac;
+}
+
+/* Toolbar and search */
+
+:root[data-theme="dark"] .admin-bugs-toolbar {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 3px 12px #00000020;
+}
+
+:root[data-theme="dark"] .admin-bugs-search {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bugs-search input {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bugs-search input::placeholder {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bugs-search button {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .admin-bugs-filter label {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bugs-filter select {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+/* Bug cards */
+
+:root[data-theme="dark"] .admin-bug-card {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 3px 12px #00000020;
+}
+
+:root[data-theme="dark"] .admin-bug-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 7px 20px #00000030;
+}
+
+:root[data-theme="dark"] .admin-bug-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .admin-bug-date,
+:root[data-theme="dark"] .admin-bug-description {
+    color: var(--wf-muted);
+}
+
+/* Severity badges */
+
+:root[data-theme="dark"] .severity-low {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .severity-medium {
+    background: #713f12;
+    color: #fcd34d;
+}
+
+:root[data-theme="dark"] .severity-high {
+    background: #7c2d12;
+    color: #fdba74;
+}
+
+:root[data-theme="dark"] .severity-critical {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Status badges */
+
+:root[data-theme="dark"] .admin-bug-status-open {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .admin-bug-status-in-progress {
+    background: #373064;
+    color: #c4b5fd;
+}
+
+:root[data-theme="dark"] .admin-bug-status-resolved {
+    background: #14532d;
+    color: #86efac;
+}
+
+:root[data-theme="dark"] .admin-bug-status-closed {
+    background: #334155;
+    color: #cbd5e1;
+}
+
+/* Information grid */
+
+:root[data-theme="dark"] .admin-bug-info-grid {
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .admin-bug-info-icon {
+    background: #1e293b;
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bug-info-item small {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bug-info-item strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bug-info-item strong.unassigned {
+    color: #fdba74;
+}
+
+/* Admin notes */
+
+:root[data-theme="dark"] .admin-bug-notes {
+    background: #172b45;
+    border-color: #1e4970;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .admin-bug-notes p {
+    color: #cbd5e1;
+}
+
+/* Card footer */
+
+:root[data-theme="dark"] .admin-bug-card-footer {
+    background: #1e293b;
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .admin-bug-update-count {
+    color: var(--wf-muted);
+}
+
+/* Empty and loading states */
+
+:root[data-theme="dark"] .admin-bugs-empty,
+:root[data-theme="dark"] .admin-bugs-loading {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bugs-empty-icon {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+:root[data-theme="dark"] .admin-bugs-empty h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bugs-empty p,
+:root[data-theme="dark"] .admin-bugs-loading p {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bugs-empty button {
+    background: #1e3a5f;
+    border-color: #1e40af;
+    color: #93c5fd;
+}
+
+/* Modal */
+
+:root[data-theme="dark"] .admin-bug-modal {
+    background: var(--wf-surface);
+    border-color: var(--wf-border);
+    box-shadow: 0 25px 70px #00000060;
+}
+
+:root[data-theme="dark"] .admin-bug-modal-header {
+    border-bottom-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .admin-bug-modal-header h2 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bug-modal-header p {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bug-modal-header>button {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .admin-bug-modal-header>button:hover {
+    background: #475569;
+}
+
+/* Modal sections */
+
+:root[data-theme="dark"] .admin-bug-modal-section-title h3 {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bug-modal-section-title>span {
+    background: #1e3a5f;
+    color: #93c5fd;
+}
+
+/* Bug summary */
+
+:root[data-theme="dark"] .admin-bug-summary {
+    background: #172b45;
+    border-color: #1e4970;
+}
+
+:root[data-theme="dark"] .admin-bug-summary>strong {
+    color: #bfdbfe;
+}
+
+:root[data-theme="dark"] .admin-bug-summary>p {
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .admin-bug-summary-meta {
+    border-top-color: #334e78;
+}
+
+:root[data-theme="dark"] .admin-bug-summary-meta span {
+    color: var(--wf-muted);
+}
+
+/* Investigation details */
+
+:root[data-theme="dark"] .admin-bug-detail-block {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .admin-bug-detail-block strong {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bug-detail-block p {
+    color: #cbd5e1;
+}
+
+/* Employee update timeline */
+
+:root[data-theme="dark"] .admin-bug-timeline-item:not(:last-child)::before {
+    background: #334e78;
+}
+
+:root[data-theme="dark"] .admin-bug-timeline-dot {
+    border-color: var(--wf-surface);
+    background: #60a5fa;
+    box-shadow: 0 0 0 2px #1e3a5f;
+}
+
+:root[data-theme="dark"] .admin-bug-timeline-content {
+    background: #1e293b;
+    border-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .admin-bug-timeline-content p {
+    color: #cbd5e1;
+}
+
+:root[data-theme="dark"] .admin-bug-timeline-content span {
+    color: var(--wf-muted);
+}
+
+:root[data-theme="dark"] .admin-bug-no-updates {
+    background: #1e293b;
+    border-color: var(--wf-border);
+    color: var(--wf-muted);
+}
+
+/* Edit controls */
+
+:root[data-theme="dark"] .admin-bug-edit-section {
+    background: #172b45;
+    border-color: #1e4970;
+}
+
+:root[data-theme="dark"] .admin-bug-modal-body label {
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bug-modal-body select,
+:root[data-theme="dark"] .admin-bug-modal-body textarea {
+    background: var(--wf-input-bg);
+    border-color: var(--wf-border);
+    color: var(--wf-text);
+}
+
+:root[data-theme="dark"] .admin-bug-modal-body select:focus,
+:root[data-theme="dark"] .admin-bug-modal-body textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px #1e3a5f;
+}
+
+:root[data-theme="dark"] .admin-bug-character-count {
+    color: var(--wf-muted);
+}
+
+/* Modal footer */
+
+:root[data-theme="dark"] .admin-bug-modal-footer {
+    background: var(--wf-surface);
+    border-top-color: var(--wf-border);
+}
+
+:root[data-theme="dark"] .admin-bug-cancel {
+    background: #334155;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+:root[data-theme="dark"] .admin-bug-cancel:hover:not(:disabled) {
+    background: #475569;
+}

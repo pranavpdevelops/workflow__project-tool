@@ -1,58 +1,119 @@
 
 import mongoose from "mongoose";
+
 import BugReport from "../models/BugReport.js";
+import User from "../models/User.js";
+
 import { createNotification } from "../services/notificationService.js";
 import { createActivity } from "../services/activityService.js";
 
-// Employee: View bugs assigned to them
+// ========================================
+// VALIDATION HELPERS
+// ========================================
+
+const isValidEmployeeId = (user) => {
+    return (
+        user &&
+        user.role === "employee" &&
+        mongoose.Types.ObjectId.isValid(user._id)
+    );
+};
+
+// ========================================
+// EMPLOYEE: VIEW ASSIGNED BUGS
+// ========================================
+
 export const getAssignedBugs = async (req, res, next) => {
     try {
+        if (!isValidEmployeeId(req.user)) {
+            return res.status(403).json({
+                success: false,
+                message: "Employee access denied",
+            });
+        }
+
         const bugs = await BugReport.find({
             assignedTo: req.user._id,
         })
             .populate("project", "name projectCode")
             .populate("reportedBy", "name email")
             .populate("assignedTo", "name email")
-            .sort({ updatedAt: -1 });
+            .sort({ updatedAt: -1 })
+            .lean();
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             count: bugs.length,
             bugs,
         });
+
     } catch (error) {
         next(error);
     }
 };
 
-// Employee: Add an investigation update
+// ========================================
+// EMPLOYEE: ADD INVESTIGATION UPDATE
+// ========================================
+
 export const addBugUpdate = async (req, res, next) => {
     try {
-        const { message } = req.body;
+        // --------------------------------
+        // Validate employee
+        // --------------------------------
 
-        if (!message || !message.trim()) {
-            return res.status(400).json({
+        if (!isValidEmployeeId(req.user)) {
+            return res.status(403).json({
                 success: false,
-                message: "Update message is required",
+                message: "Employee access denied",
             });
         }
 
-        if (message.trim().length > 2000) {
-            return res.status(400).json({
-                success: false,
-                message: "Update message cannot exceed 2000 characters",
-            });
-        }
+        // --------------------------------
+        // Validate bug ID
+        // --------------------------------
 
-        if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
             return res.status(400).json({
                 success: false,
                 message: "Invalid bug report ID",
             });
         }
 
+        // --------------------------------
+        // Validate request body
+        // --------------------------------
+
+        const { message } = req.body || {};
+
+        if (
+            typeof message !== "string" ||
+            !message.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Update message is required",
+            });
+        }
+
+        const cleanMessage = message.trim();
+
+        if (cleanMessage.length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Update message cannot exceed 2000 characters",
+            });
+        }
+
+        // --------------------------------
+        // Find bug assigned to employee
+        // --------------------------------
+
         const bug = await BugReport.findOne({
-            _id: req.params.id,
+            _id: id,
             assignedTo: req.user._id,
         });
 
@@ -63,65 +124,111 @@ export const addBugUpdate = async (req, res, next) => {
             });
         }
 
-        if (["resolved", "closed"].includes(bug.status)) {
+        // --------------------------------
+        // Prevent closed bug updates
+        // --------------------------------
+
+        if (
+            ["resolved", "closed"].includes(bug.status)
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "This bug report is already resolved or closed",
+                message:
+                    "This bug report is already resolved or closed",
             });
         }
 
+        // --------------------------------
+        // Validate employeeUpdates array
+        // --------------------------------
+
+        if (!Array.isArray(bug.employeeUpdates)) {
+            bug.employeeUpdates = [];
+        }
+
+        if (bug.employeeUpdates.length >= 100) {
+            return res.status(400).json({
+                success: false,
+                message:
+                    "Maximum investigation updates reached for this bug report",
+            });
+        }
+
+        // --------------------------------
+        // Add investigation update
+        // --------------------------------
+
         bug.employeeUpdates.push({
-            message: message.trim(),
+            message: cleanMessage,
             updatedBy: req.user._id,
         });
 
         await bug.save();
 
-        // Notify the Admin who assigned the bug, if available
+        // ========================================
+        // NOTIFY ACTIVE ADMINS
+        // ========================================
+
         try {
-            const Notification = (await import("../models/Notification.js")).default;
-
-            const admins = await Notification.distinct("recipient", {
-                relatedProject: bug.project,
-            });
-
-            // Notify the reporting Admins is handled by the fallback below.
-            // This lookup avoids depending on a particular Admin assignment.
-            const User = (await import("../models/User.js")).default;
             const activeAdmins = await User.find({
                 role: "admin",
                 isActive: true,
             }).select("_id");
 
-            await Promise.all(
+            await Promise.allSettled(
                 activeAdmins.map((admin) =>
                     createNotification({
                         recipient: admin._id,
                         sender: req.user._id,
                         type: "bug-updated",
                         title: "Bug Investigation Updated",
-                        message: `An employee updated bug: ${bug.title}`,
+                        message:
+                            `${req.user.name} added an investigation update to: ${bug.title}`,
+                        relatedProject: bug.project,
+                        link: "/admin/bugs",
                     })
                 )
             );
+
         } catch (notificationError) {
-            console.error("Bug update notification failed:", notificationError.message);
+            console.error(
+                "Bug update notification failed:",
+                notificationError.message
+            );
         }
 
-        await createActivity({
-            user: req.user._id,
-            action: "other",
-            description: `Added an investigation update to: ${bug.title}`,
-            entityType: "BugReport",
-            entityId: bug._id,
-            ipAddress: req.ip,
-        });
+        // ========================================
+        // RECORD ACTIVITY
+        // ========================================
 
-        res.status(200).json({
+        try {
+            await createActivity({
+                user: req.user._id,
+                action: "other",
+                description:
+                    `${req.user.name} added an investigation update to: ${bug.title}`,
+                entityType: "BugReport",
+                entityId: bug._id,
+                ipAddress: req.ip,
+            });
+
+        } catch (activityError) {
+            console.error(
+                "Bug update activity logging failed:",
+                activityError.message
+            );
+        }
+
+        // ========================================
+        // RESPONSE
+        // ========================================
+
+        return res.status(200).json({
             success: true,
             message: "Bug update added successfully",
             bug,
         });
+
     } catch (error) {
         next(error);
     }

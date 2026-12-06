@@ -4,14 +4,16 @@ import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
     {
-        // Employee or admin name
+        // ========================================
+        // BASIC USER INFORMATION
+        // ========================================
+
         name: {
             type: String,
             required: [true, "Name is required"],
             trim: true,
         },
 
-        // Login email
         email: {
             type: String,
             required: [true, "Email is required"],
@@ -20,7 +22,6 @@ const userSchema = new mongoose.Schema(
             trim: true,
         },
 
-        // User password
         password: {
             type: String,
             required: [true, "Password is required"],
@@ -28,7 +29,10 @@ const userSchema = new mongoose.Schema(
             select: false,
         },
 
-        // User role
+        // ========================================
+        // USER ROLE
+        // ========================================
+
         role: {
             type: String,
             enum: ["admin", "employee"],
@@ -36,31 +40,61 @@ const userSchema = new mongoose.Schema(
             required: true,
         },
 
-        // Employee department
         department: {
             type: String,
             trim: true,
             default: "",
         },
 
-        // Employee designation
         designation: {
             type: String,
             trim: true,
             default: "",
         },
 
-        // Account activation status
+        // ========================================
+        // ACCOUNT STATUS
+        // ========================================
+
         isActive: {
             type: Boolean,
             default: true,
         },
 
-        // Admin who created this employee
+        // Email verification status
+        // Only verified users can log in.
+        isEmailVerified: {
+            type: Boolean,
+            default: false,
+        },
+
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",
             default: null,
+        },
+
+        // ========================================
+        // EMPLOYEE PASSWORD SETUP
+        // ========================================
+
+        isPasswordSetupComplete: {
+            type: Boolean,
+            default: true,
+        },
+
+        // Hashed password setup token
+        passwordSetupTokenHash: {
+            type: String,
+            default: null,
+            select: false,
+        },
+
+        // Password setup link expiration
+        passwordSetupExpiresAt: {
+            type: Date,
+            default: null,
+            select: false,
         },
     },
     {
@@ -68,23 +102,26 @@ const userSchema = new mongoose.Schema(
     }
 );
 
-// Hash password before saving
+// ========================================
+// HASH PASSWORD WHEN CHANGED
+// ========================================
+
 userSchema.pre("save", async function () {
-    if (!this.isModified("password")) {
-        return;
-    }
+    if (!this.isModified("password")) return;
 
     const salt = await bcrypt.genSalt(10);
 
     this.password = await bcrypt.hash(this.password, salt);
 });
 
-// Compare login password with hashed password
+// ========================================
+// COMPARE PASSWORD
+// ========================================
+
 userSchema.methods.comparePassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-// Create User model
 const User = mongoose.model("User", userSchema);
 
 export default User;
