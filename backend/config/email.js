@@ -1,84 +1,58 @@
 
 import "dotenv/config";
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 // ========================================
-// SMTP CONFIGURATION
+// RESEND CONFIGURATION
 // ========================================
 
-const SMTP_HOST = process.env.EMAIL_HOST?.trim() || "smtp.gmail.com";
+const RESEND_API_KEY = process.env.RESEND_API_KEY?.trim();
 
-const SMTP_PORT = Number(process.env.EMAIL_PORT || 587);
-
-if (
-    !Number.isInteger(SMTP_PORT) ||
-    SMTP_PORT < 1 ||
-    SMTP_PORT > 65535
-) {
-    throw new Error("Invalid EMAIL_PORT configuration.");
-}
-
-// Port 465 uses implicit TLS.
-// Port 587 normally uses STARTTLS.
-const SMTP_SECURE =
-    process.env.EMAIL_SECURE === undefined
-        ? SMTP_PORT === 465
-        : process.env.EMAIL_SECURE === "true";
-
-const hasEmailCredentials = Boolean(
-    process.env.EMAIL_USER?.trim() &&
-    process.env.EMAIL_PASS?.trim()
-);
+const RESEND_FROM_EMAIL =
+    process.env.RESEND_FROM_EMAIL?.trim() || "onboarding@resend.dev";
 
 // ========================================
-// CREATE EMAIL TRANSPORTER
+// CREATE RESEND CLIENT
 // ========================================
 
-const emailTransporter = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: SMTP_PORT,
-    secure: SMTP_SECURE,
+const createResendClient = () => {
+    if (!RESEND_API_KEY) {
+        throw new Error("RESEND_API_KEY is not configured.");
+    }
 
-    ...(hasEmailCredentials && {
-        auth: {
-            user: process.env.EMAIL_USER.trim(),
-            pass: process.env.EMAIL_PASS.trim(),
-        },
-    }),
-
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 20000,
-
-    tls: {
-        minVersion: "TLSv1.2",
-    },
-});
+    return new Resend(RESEND_API_KEY);
+};
 
 // ========================================
 // VERIFY EMAIL CONNECTION
 // ========================================
 
 export const verifyEmailConnection = async () => {
-    if (!hasEmailCredentials) {
+    if (!RESEND_API_KEY) {
         console.warn(
-            "Email service disabled: SMTP credentials are not configured."
+            "Email service disabled: RESEND_API_KEY is not configured."
+        );
+
+        return false;
+    }
+
+    if (!RESEND_FROM_EMAIL) {
+        console.warn(
+            "Email service disabled: RESEND_FROM_EMAIL is not configured."
         );
 
         return false;
     }
 
     try {
-        await emailTransporter.verify();
+        createResendClient();
 
-        console.log("Email service connected successfully.");
+        console.log("Resend email service configured successfully.");
 
         return true;
     } catch (error) {
-        // Do not expose credentials or detailed SMTP responses.
-        console.error("Email connection verification failed:", {
-            code: error.code,
-            command: error.command,
+        console.error("Resend configuration failed:", {
+            message: error.message,
         });
 
         return false;
@@ -86,7 +60,52 @@ export const verifyEmailConnection = async () => {
 };
 
 // ========================================
-// EXPORT TRANSPORTER
+// SEND EMAIL
+// Nodemailer-compatible sendMail interface
+// ========================================
+
+const emailTransporter = {
+    sendMail: async (mailOptions) => {
+        if (!RESEND_API_KEY) {
+            throw new Error("Email service is not configured.");
+        }
+
+        if (!mailOptions?.to || !mailOptions?.subject) {
+            throw new Error("Email recipient and subject are required.");
+        }
+
+        const resend = createResendClient();
+
+        const { data, error } = await resend.emails.send({
+            ...mailOptions,
+            from: mailOptions.from || RESEND_FROM_EMAIL,
+            to: mailOptions.to,
+        });
+
+        if (error) {
+            console.error("Resend email sending failed:", {
+                message: error.message,
+                name: error.name,
+            });
+
+            throw new Error("Failed to send email.");
+        }
+
+        console.log("Email sent successfully:", data.id);
+
+        return {
+            messageId: data.id,
+            accepted: Array.isArray(mailOptions.to)
+                ? mailOptions.to
+                : [mailOptions.to],
+            rejected: [],
+            response: "Email accepted by Resend",
+        };
+    },
+};
+
+// ========================================
+// EXPORT EMAIL SERVICE
 // ========================================
 
 export default emailTransporter;

@@ -53,12 +53,21 @@ const isSafeSetupUrl = (value) => {
 
 const sendEmail = async ({ to, subject, html, text }) => {
     try {
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            console.error("Email credentials are not configured.");
+        if (!process.env.RESEND_API_KEY?.trim()) {
+            console.error("Resend API key is not configured.");
 
             return {
                 success: false,
                 error: "Email service is not configured.",
+            };
+        }
+
+        if (!process.env.RESEND_FROM_EMAIL?.trim()) {
+            console.error("Resend sender email is not configured.");
+
+            return {
+                success: false,
+                error: "Email sender is not configured.",
             };
         }
 
@@ -100,27 +109,26 @@ const sendEmail = async ({ to, subject, html, text }) => {
         }
 
         const result = await emailTransporter.sendMail({
-            from: process.env.EMAIL_FROM || process.env.EMAIL_USER,
+            from: process.env.RESEND_FROM_EMAIL.trim(),
             to,
             subject: safeSubject,
             text,
             html,
         });
 
-        // Check whether SMTP accepted the recipient.
         if (
             result.rejected?.length > 0 ||
             result.accepted?.length === 0
         ) {
-            console.error("SMTP did not accept the email recipient.");
+            console.error("Resend did not accept the email recipient.");
 
             return {
                 success: false,
-                error: "Email delivery was not accepted by the mail server.",
+                error: "Email delivery was not accepted by Resend.",
             };
         }
 
-        console.log("Email accepted by SMTP.");
+        console.log("Email accepted by Resend.");
 
         return {
             success: true,
@@ -129,8 +137,8 @@ const sendEmail = async ({ to, subject, html, text }) => {
     } catch (error) {
         // Avoid logging recipient addresses or email content.
         console.error("Email sending failed:", {
-            code: error.code,
-            command: error.command,
+            message: error.message,
+            name: error.name,
         });
 
         return {
